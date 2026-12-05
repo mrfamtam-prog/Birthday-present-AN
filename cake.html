@@ -31,6 +31,7 @@
 
     <main class="cake-container">
 
+        <!-- CAKE INTRODUCTION -->
         <header class="cake-heading">
             <p class="cake-eyebrow">MADE WITH LOVE</p>
             <h1>A Little Birthday Magic</h1>
@@ -93,6 +94,7 @@
                 <div class="cake-decoration-sparkle cake-sparkle-two">✧</div>
                 <div class="cake-decoration-sparkle cake-sparkle-three">✦</div>
 
+                <!-- CANDLES -->
                 <div class="candles" id="candles">
 
                     <div class="candle">
@@ -127,6 +129,7 @@
 
                 </div>
 
+                <!-- CAKE STAND -->
                 <div class="cake-stand">
                     <div class="cake-stand-top"></div>
                     <div class="cake-stand-stem"></div>
@@ -134,6 +137,7 @@
                     <div class="cake-stand-highlight"></div>
                 </div>
 
+                <!-- CAKE -->
                 <div class="cake">
 
                     <div class="cake-top">
@@ -234,84 +238,103 @@
     </main>
 
     <!-- MORE BIRTHDAY SURPRISES -->
-    <section class="journey-section" id="surpriseJourney" aria-label="More birthday surprises">
+    <section
+        class="journey-section"
+        id="surpriseJourney"
+        aria-label="More birthday surprises"
+    >
 
         <header class="journey-heading">
             <p class="journey-eyebrow">A FEW MORE LITTLE SURPRISES</p>
-            <h2>Made of Beautiful Moments</h2>
-            <p>Every little moment deserves to be remembered.</p>
+            <h2>Something From The Heart</h2>
+            <p>
+                Because one birthday wish is never enough.
+            </p>
         </header>
-
-        <!-- MEMORY GALLERY -->
-        <div class="memory-grid" aria-label="Memory gallery placeholders">
-
-            <article class="memory-card">
-                <div class="memory-photo">
-                    A favourite memory
-                    <span>PHOTO 01 — ADD YOUR PHOTO</span>
-                </div>
-                <h3>Beautiful Moments</h3>
-                <p>
-                    Some moments become precious simply because
-                    they are shared with you.
-                </p>
-            </article>
-
-            <article class="memory-card">
-                <div class="memory-photo">
-                    A happy day
-                    <span>PHOTO 02 — ADD YOUR PHOTO</span>
-                </div>
-                <h3>Little Reasons to Smile</h3>
-                <p>
-                    The smallest memories often leave the
-                    warmest feelings.
-                </p>
-            </article>
-
-            <article class="memory-card">
-                <div class="memory-photo">
-                    A moment to cherish
-                    <span>PHOTO 03 — ADD YOUR PHOTO</span>
-                </div>
-                <h3>Always Cherished</h3>
-                <p>
-                    Wishing for many more days filled with
-                    warmth and happiness.
-                </p>
-            </article>
-
-        </div>
 
         <!-- SURPRISE GIFT -->
         <section class="gift-panel" aria-labelledby="giftTitle">
 
             <p class="journey-eyebrow">A LITTLE SOMETHING FOR YOU</p>
 
-            <h3 id="giftTitle">A Surprise Gift</h3>
+            <h3 id="giftTitle">A Gift Filled With Love</h3>
 
-            <p>There is a little message waiting inside.</p>
+            <p>
+                There is something special waiting inside...
+            </p>
 
-            <button
-                type="button"
-                class="gift-button"
-                id="giftButton"
-                aria-label="Open the surprise gift"
-                aria-expanded="false"
-            >
-                <span class="gift-bow"></span>
-                <span class="gift-lid"></span>
-                <span class="gift-box"></span>
-                <span class="gift-ribbon-v"></span>
-                <span class="gift-ribbon-h"></span>
-            </button>
+            <div class="gift-stage">
+
+                <div class="gift-butterflies" id="giftButterflies" aria-hidden="true">
+
+                    <span class="gift-butterfly butterfly-one">
+                        <span class="butterfly-wing wing-left"></span>
+                        <span class="butterfly-wing wing-right"></span>
+                        <span class="butterfly-body"></span>
+                    </span>
+
+                    <span class="gift-butterfly butterfly-two">
+                        <span class="butterfly-wing wing-left"></span>
+                        <span class="butterfly-wing wing-right"></span>
+                        <span class="butterfly-body"></span>
+                    </span>
+
+                    <span class="gift-butterfly butterfly-three">
+                        <span class="butterfly-wing wing-left"></span>
+                        <span class="butterfly-wing wing-right"></span>
+                        <span class="butterfly-body"></span>
+                    </span>
+
+                    <span class="gift-butterfly butterfly-four">
+                        <span class="butterfly-wing wing-left"></span>
+                        <span class="butterfly-wing wing-right"></span>
+                        <span class="butterfly-body"></span>
+                    </span>
+
+                    <span class="gift-butterfly butterfly-five">
+                        <span class="butterfly-wing wing-left"></span>
+                        <span class="butterfly-wing wing-right"></span>
+                        <span class="butterfly-body"></span>
+                    </span>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="gift-button"
+                    id="giftButton"
+                    aria-label="Open the surprise gift"
+                    aria-expanded="false"
+                >
+                    <span class="gift-bow"></span>
+                    <span class="gift-lid"></span>
+                    <span class="gift-box"></span>
+                    <span class="gift-ribbon-v"></span>
+                    <span class="gift-ribbon-h"></span>
+                </button>
+
+            </div>
 
             <div class="gift-message" id="giftMessage" aria-live="polite">
-                <p>
-                    Your kindness makes ordinary days feel special.
-                    May life return that kindness to you in countless
-                    beautiful ways. ♡
+
+                <p class="gift-message-eyebrow">
+                    A LITTLE MESSAGE FOR YOU
                 </p>
+
+                <h4>Some People Are Truly Special</h4>
+
+                <p>
+                    Some people make the world feel a little warmer
+                    just by being in it. You are one of those people.
+
+                    Thank you for all the love, kindness, and little
+                    moments that mean so much.
+
+                    You deserve endless happiness. ♡
+                </p>
+
+                <span class="gift-message-heart">♡</span>
+
             </div>
 
         </section>
@@ -323,7 +346,9 @@
 
             <h3 id="letterTitle">A Little Birthday Letter</h3>
 
-            <p>Some wishes deserve more than just a few words.</p>
+            <p>
+                Some wishes deserve more than just a few words.
+            </p>
 
             <button
                 type="button"
