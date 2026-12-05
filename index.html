@@ -14,13 +14,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet"
+    >
 
- 
-<link rel="stylesheet" href="CSS/style.css">
-
-<script src="JavaScript/script.js" defer></script>
-
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="JavaScript/script.js" defer></script>
 </head>
 
 <body>
@@ -31,7 +31,7 @@
     <!-- CINEMATIC SPOTLIGHT -->
     <div class="spotlight"></div>
 
-    <!-- PHASE 01: BLACK ENTRANCE -->
+    <!-- PHASE 01: BIRTHDAY ENTRANCE -->
     <main id="entrance">
 
         <div class="birthday-message" id="birthdayMessage">
@@ -45,7 +45,7 @@
             </h1>
 
             <h2 class="birthday-name">
-                 Aunty
+                Aunty
             </h2>
 
             <div class="golden-divider"></div>
@@ -60,14 +60,44 @@
 
             <div class="message-heart">♡</div>
 
-<a href="cake.html" class="cake-link" id="cakeLink">
-    <span>SEE YOUR BIRTHDAY CAKE</span>
-    <span class="cake-link-arrow">↓</span>
-</a>
+            <a href="cake.html" class="cake-link" id="cakeLink">
+                <span>SEE YOUR BIRTHDAY CAKE</span>
+                <span class="cake-link-arrow">↓</span>
+            </a>
 
         </div>
 
     </main>
+
+    <!-- PHASE 04: FINAL BIRTHDAY WISH -->
+    <section
+        id="birthday-wish"
+        class="final-wish-section"
+        aria-labelledby="finalWishTitle"
+    >
+
+        <div class="final-wish-card">
+
+            <div class="final-wish-sparkle">✦</div>
+
+            <p class="final-wish-eyebrow">
+                A WISH JUST FOR YOU
+            </p>
+
+            <h2 id="finalWishTitle">
+                May All Your Wishes Come True
+            </h2>
+
+            <p class="final-wish-message">
+                May happiness always find its way to you.
+                You deserve every beautiful thing life has to offer.
+            </p>
+
+            <div class="final-wish-heart">♡</div>
+
+        </div>
+
+    </section>
 
     <!-- ACCESSIBILITY STATUS -->
     <div
@@ -76,26 +106,27 @@
         aria-live="polite"
     ></div>
 
-<button
-    id="testCelebration"
-    style="
-        position: fixed;
-        bottom: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 200;
-        padding: 12px 24px;
-        border: 1px solid #e9c18a;
-        border-radius: 30px;
-        background: #24131f;
-        color: #ffe3ed;
-        font-family: 'DM Sans', sans-serif;
-        letter-spacing: 2px;
-        cursor: pointer;
-    "
->
-    TEST CELEBRATION
-</button>
+    <!-- CELEBRATION TEST BUTTON -->
+    <button
+        id="testCelebration"
+        style="
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            padding: 12px 24px;
+            border: 1px solid #e9c18a;
+            border-radius: 30px;
+            background: #24131f;
+            color: #ffe3ed;
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: 2px;
+            cursor: pointer;
+        "
+    >
+        TEST CELEBRATION
+    </button>
 
 </body>
 </html>
