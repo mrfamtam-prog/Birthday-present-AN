@@ -1,13 +1,11 @@
 
 /* =========================================
    BIRTHDAY SURPRISE
-   PHASE 03 — CINEMATIC CAKE EXPERIENCE
+   PHASE 03 — REFINED CINEMATIC CAKE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     const body = document.body;
-
     const canvas = document.getElementById("cakeParticles");
     const ctx = canvas?.getContext("2d");
 
@@ -23,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const candles = [...document.querySelectorAll(".candle")];
 
     if (!canvas || !ctx || !blowButton || !afterWish ||
-        !panda || !pandaArea || !candles.length) {
+        !panda || !pandaArea || !pandaHead || !candles.length) {
         console.error("Cake experience: Required elements are missing.");
         return;
     }
@@ -34,13 +32,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let started = false;
     let particles = [];
-    let windFrame = null;
     let particleFrame = null;
+    let windFrame = null;
     let recognition = null;
     let listening = false;
+    let activeWind = null;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
+
+    const colors = [
+        "#f2b9cc",
+        "#ffe3ed",
+        "#e9c18a",
+        "#fff5f8",
+        "#d98eaf"
+    ];
 
     /* =====================================
        CANVAS
@@ -72,14 +79,6 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =====================================
        PARTICLES
     ===================================== */
-
-    const colors = [
-        "#f2b9cc",
-        "#ffe3ed",
-        "#e9c18a",
-        "#fff5f8",
-        "#d98eaf"
-    ];
 
     class Particle {
         constructor(x, y, type = "sparkle") {
@@ -190,10 +189,75 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
+       WIND EFFECT
+       Drawn inside the particle loop so
+       both effects can coexist on one canvas.
+    ===================================== */
+
+    function drawWindRibbon(start, end, progress, index, time) {
+        const x = start.x + (end.x - start.x) * progress;
+        const y = start.y + (end.y - start.y) * progress;
+
+        const wave = Math.sin(time * .014 + index) * 7;
+
+        const controlX = start.x + (x - start.x) * .5;
+        const controlY = start.y + (y - start.y) * .5 + wave;
+
+        ctx.save();
+        ctx.globalAlpha = .48 * (1 - progress * .35);
+
+        const gradient = ctx.createLinearGradient(
+            start.x, start.y, x, y
+        );
+
+        gradient.addColorStop(0, "rgba(255,255,255,.02)");
+        gradient.addColorStop(.5, "rgba(255,225,239,.65)");
+        gradient.addColorStop(1, "rgba(255,255,255,.75)");
+
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.quadraticCurveTo(controlX, controlY, x, y);
+
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "#ffd9e8";
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    function drawActiveWind(time) {
+        if (!activeWind) return;
+
+        const elapsed = time - activeWind.startTime;
+
+        activeWind.targets.forEach((target, index) => {
+            const localTime = elapsed - index * activeWind.candleDelay;
+
+            const progress = Math.min(
+                1,
+                Math.max(0, localTime / activeWind.travelTime)
+            );
+
+            if (progress > 0 && progress < 1) {
+                drawWindRibbon(
+                    activeWind.start,
+                    target,
+                    progress,
+                    index,
+                    time
+                );
+            }
+        });
+    }
+
+    /* =====================================
        PARTICLE RENDER LOOP
     ===================================== */
 
-    function renderParticles() {
+    function renderParticles(time = 0) {
         ctx.clearRect(0, 0, width, height);
 
         particles = particles.filter(p => p.life > 0);
@@ -202,6 +266,8 @@ document.addEventListener("DOMContentLoaded", () => {
             p.update();
             p.draw();
         });
+
+        drawActiveWind(time);
 
         particleFrame = requestAnimationFrame(renderParticles);
     }
@@ -228,8 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearPandaStates() {
         pandaArea.classList.remove(
-            "panda-approaching",
-            "panda-at-cake",
+            "panda-preparing",
             "panda-blowing",
             "panda-celebrating"
         );
@@ -252,61 +317,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       WIND EFFECT
-    ===================================== */
-
-    function drawWindRibbon(start, end, progress, index, time) {
-        const x = start.x + (end.x - start.x) * progress;
-        const y = start.y + (end.y - start.y) * progress;
-
-        const wave = Math.sin(time * .014 + index) * 12;
-
-        const controlX = start.x + (x - start.x) * .5;
-        const controlY = start.y + (y - start.y) * .5 + wave;
-
-        ctx.save();
-
-        ctx.globalAlpha = .7 * (1 - progress * .4);
-
-        const gradient = ctx.createLinearGradient(
-            start.x, start.y, x, y
-        );
-
-        gradient.addColorStop(0, "rgba(255,255,255,.05)");
-        gradient.addColorStop(.5, "rgba(255,225,239,.85)");
-        gradient.addColorStop(1, "rgba(255,255,255,.9)");
-
-        ctx.beginPath();
-        ctx.moveTo(start.x, start.y);
-
-        ctx.quadraticCurveTo(
-            controlX,
-            controlY,
-            x,
-            y
-        );
-
-        ctx.strokeStyle = gradient;
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = "#ffd9e8";
-        ctx.stroke();
-
-        ctx.restore();
-
-        if (Math.random() > .7) {
-            burst(x, y, 1);
-        }
-    }
-
-    /* =====================================
-       EXTINGUISH CANDLES
+       CANDLE EFFECTS
     ===================================== */
 
     function bendFlame(candle) {
         const flame = candle.querySelector(".flame");
-
         if (!flame) return;
 
         flame.classList.add("flame-bending");
@@ -325,16 +340,18 @@ document.addEventListener("DOMContentLoaded", () => {
         flame.classList.add("flame-extinguished");
 
         if (position) {
-            burst(position.x, position.y, 12, "smoke");
-            burst(position.x, position.y, 9, "sparkle");
+            burst(position.x, position.y, 10, "smoke");
+            burst(position.x, position.y, 7, "sparkle");
         }
     }
 
     /* =====================================
-       CELEBRATION FINISH
+       CELEBRATION
     ===================================== */
 
     function finishCelebration() {
+        if (afterWish.classList.contains("show")) return;
+
         if (instruction) {
             instruction.textContent = "What a beautiful birthday! ♡";
         }
@@ -344,19 +361,22 @@ document.addEventListener("DOMContentLoaded", () => {
         pandaArea.classList.remove("panda-blowing");
         pandaArea.classList.add("panda-celebrating");
 
+        panda.classList.remove("panda-blowing");
         panda.classList.add("panda-celebrating");
+
+        pandaHead.classList.remove("panda-blowing");
         pandaHead.classList.add("panda-happy");
 
         afterWish.classList.add("show");
 
         const pandaPosition = centerOf(panda);
-        burst(pandaPosition.x, pandaPosition.y, 65);
 
-        burst(width / 2, height * .43, 100);
+        burst(pandaPosition.x, pandaPosition.y, 45);
+        burst(width / 2, height * .43, 75);
 
         setTimeout(() => {
-            burst(width * .28, height * .4, 40);
-            burst(width * .72, height * .4, 40);
+            burst(width * .28, height * .4, 30);
+            burst(width * .72, height * .4, 30);
         }, 400);
     }
 
@@ -378,121 +398,105 @@ document.addEventListener("DOMContentLoaded", () => {
             instruction.textContent = "A little birthday magic is beginning...";
         }
 
-        /* Step 1: Panda prepares to move */
         clearPandaStates();
 
-        setCaption("Wait... let me come closer! ♡");
-
+        /* 1. Panda notices the candles */
+        setCaption("What a beautiful cake... ♡");
+        pandaArea.classList.add("panda-preparing");
         panda.classList.add("panda-preparing");
+        pandaHead.classList.add("panda-preparing");
 
         setTimeout(() => {
+            /* 2. Panda gently leans forward */
+            setCaption("Let's make a birthday wish...");
+            pandaArea.classList.remove("panda-preparing");
+            pandaArea.classList.add("panda-blowing");
 
-            /* Step 2: Panda walks towards the cake */
             panda.classList.remove("panda-preparing");
-            pandaArea.classList.add("panda-approaching");
+            panda.classList.add("panda-blowing");
 
-            setCaption("Let me get closer to the candles...");
+            pandaHead.classList.remove("panda-preparing");
+            pandaHead.classList.add("panda-blowing");
+
+            if (instruction) {
+                instruction.textContent = "Make a wish... ♡";
+            }
 
             setTimeout(() => {
+                /* 3. Wind moves from panda to candles */
+                setCaption("Foooooo...! ♡");
 
-                /* Step 3: Panda reaches the cake */
-                pandaArea.classList.remove("panda-approaching");
-                pandaArea.classList.add("panda-at-cake");
+                const orderedCandles = [...candles].sort(
+                    (a, b) => centerOf(a).x - centerOf(b).x
+                );
 
-                setCaption("Ready? Here comes a big birthday wish!");
+                const targets = orderedCandles
+                    .map(flamePosition)
+                    .filter(Boolean);
 
-                setTimeout(() => {
+                const start = mouthPosition();
 
-                    /* Step 4: Panda leans forward and blows */
-                    pandaArea.classList.add("panda-blowing");
-                    panda.classList.add("panda-blowing");
-                    pandaHead.classList.add("panda-blowing");
+                if (reducedMotion) {
+                    orderedCandles.forEach((candle, index) => {
+                        setTimeout(
+                            () => extinguishCandle(candle),
+                            index * 180
+                        );
+                    });
 
-                    setCaption("Foooooo...! ♡");
+                    setTimeout(finishCelebration, 1300);
+                    return;
+                }
 
-                    if (instruction) {
-                        instruction.textContent = "Make a wish... ♡";
-                    }
+                const startTime = performance.now();
+                const candleDelay = 170;
+                const travelTime = 560;
+                const totalTime =
+                    travelTime +
+                    (orderedCandles.length - 1) * candleDelay +
+                    220;
 
-                    const orderedCandles = [...candles].sort(
-                        (a, b) => centerOf(a).x - centerOf(b).x
-                    );
+                activeWind = {
+                    start,
+                    targets,
+                    startTime,
+                    candleDelay,
+                    travelTime
+                };
 
-                    const targets = orderedCandles
-                        .map(flamePosition)
-                        .filter(Boolean);
+                const processed = new Set();
 
-                    const start = mouthPosition();
+                function updateWind(time) {
+                    const elapsed = time - startTime;
 
-                    if (reducedMotion) {
-                        orderedCandles.forEach((candle, index) => {
-                            setTimeout(
-                                () => extinguishCandle(candle),
-                                index * 180
-                            );
-                        });
+                    orderedCandles.forEach((candle, index) => {
+                        const localTime = elapsed - index * candleDelay;
 
-                        setTimeout(finishCelebration, 1200);
-                        return;
-                    }
-
-                    /* Step 5: Wind travels from panda to candles */
-                    const startTime = performance.now();
-                    const candleDelay = 190;
-                    const travelTime = 550;
-                    const totalTime =
-                        travelTime + (orderedCandles.length - 1) * candleDelay + 250;
-
-                    const extinguished = new Set();
-
-                    function animateWind(time) {
-                        const elapsed = time - startTime;
-
-                        ctx.clearRect(0, 0, width, height);
-
-                        targets.forEach((target, index) => {
-                            const localTime = elapsed - index * candleDelay;
-                            const progress = Math.min(
-                                1,
-                                Math.max(0, localTime / travelTime)
-                            );
-
-                            if (progress > 0 && progress < 1) {
-                                drawWindRibbon(
-                                    start,
-                                    target,
-                                    progress,
-                                    index,
-                                    time
-                                );
-                            }
-
-                            if (localTime >= 300 && !extinguished.has("bend" + index)) {
-                                bendFlame(orderedCandles[index]);
-                                extinguished.add("bend" + index);
-                            }
-
-                            if (localTime >= 520 && !extinguished.has("out" + index)) {
-                                extinguishCandle(orderedCandles[index]);
-                                extinguished.add("out" + index);
-                            }
-                        });
-
-                        if (elapsed < totalTime) {
-                            windFrame = requestAnimationFrame(animateWind);
-                        } else {
-                            windFrame = null;
-                            finishCelebration();
+                        if (localTime >= 270 && !processed.has("bend" + index)) {
+                            bendFlame(candle);
+                            processed.add("bend" + index);
                         }
+
+                        if (localTime >= 510 && !processed.has("out" + index)) {
+                            extinguishCandle(candle);
+                            processed.add("out" + index);
+                        }
+                    });
+
+                    if (elapsed < totalTime) {
+                        windFrame = requestAnimationFrame(updateWind);
+                    } else {
+                        windFrame = null;
+                        activeWind = null;
+                        finishCelebration();
                     }
+                }
 
-                    windFrame = requestAnimationFrame(animateWind);
+                windFrame = requestAnimationFrame(updateWind);
 
-                }, 650);
+            }, 500);
 
-            }, 1100);
-
-        }, 350);
+        }, 850);
     }
 
     blowButton.addEventListener("click", blowCandles);
@@ -624,5 +628,5 @@ document.addEventListener("DOMContentLoaded", () => {
         if (particleFrame) cancelAnimationFrame(particleFrame);
     });
 
-    console.log("Premium birthday cake experience ready.");
+    console.log("Refined birthday cake experience ready.");
 });
