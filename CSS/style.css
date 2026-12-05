@@ -1,212 +1,388 @@
 
+/* =========================================
+   BIRTHDAY SURPRISE
+   PHASE 01 + PHASE 02
+   BLUSH PINK & CHAMPAGNE GOLD
+========================================= */
+
+:root {
+    --background: #080508;
+    --pink: #f2b9cc;
+    --light-pink: #ffe3ed;
+    --gold: #e9c18a;
+    --soft-white: #fff5f8;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+html,
 body {
     width: 100%;
-    min-height: 100vh;
+    min-height: 100%;
     overflow: hidden;
-    background: #050505;
-    font-family: "DM Sans", sans-serif;
 }
 
-#entrance {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    background: #050505;
-    isolation: isolate;
+body {
+    background: var(--background);
+    color: var(--soft-white);
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
+
+/* PARTICLE CANVAS */
 
 #particleCanvas {
-    position: absolute;
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 2;
     pointer-events: none;
+    z-index: 5;
 }
+
+/* MAIN SCREEN */
+
+#entrance {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(90, 34, 63, 0.12),
+            transparent 55%
+        ),
+        #080508;
+    z-index: 1;
+}
+
+/* CINEMATIC SPOTLIGHT */
 
 .spotlight {
-    position: absolute;
-    width: 280px;
-    height: 280px;
+    position: fixed;
+    width: min(90vw, 900px);
+    height: min(90vw, 900px);
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%) scale(0);
+    transform: translate(-50%, -50%) scale(0.1);
     border-radius: 50%;
-    pointer-events: none;
-    z-index: 1;
-
     background: radial-gradient(
         circle,
-        rgba(245, 185, 205, 0.25) 0%,
-        rgba(220, 150, 180, 0.10) 35%,
+        rgba(244, 177, 204, 0.17) 0%,
+        rgba(211, 132, 172, 0.08) 30%,
+        rgba(180, 95, 145, 0.025) 55%,
         transparent 72%
     );
-
-    filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
 }
 
+/* BIRTHDAY MESSAGE */
+
 .birthday-message {
-    position: absolute;
-    z-index: 3;
-    top: 50%;
-    left: 50%;
-    width: min(90%, 850px);
-    transform: translate(-50%, -45%);
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 850px;
     text-align: center;
     opacity: 0;
     visibility: hidden;
+    transform: translateY(35px) scale(0.96);
 }
 
-.eyebrow {
-    display: block;
-    color: #D8B58B;
-    font-size: 11px;
-    letter-spacing: 5px;
-    margin-bottom: 25px;
+body.celebrating .spotlight {
+    animation: spotlightReveal 3s ease-out forwards;
 }
 
-.birthday-message h1 {
-    color: #F8E8EC;
-    font-family: "Cormorant Garamond", serif;
-    font-size: clamp(48px, 9vw, 100px);
+body.celebrating .birthday-message {
+    visibility: visible;
+    animation: messageReveal 2s 1.2s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+/* EYEBROW */
+
+.message-eyebrow {
+    color: var(--pink);
+    font-size: 10px;
     font-weight: 500;
-    line-height: 1.05;
+    letter-spacing: 5px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+    opacity: 0;
 }
 
-.birthday-message h1 span {
-    display: block;
-    margin-top: 15px;
-    color: #E9A9BC;
-    font-size: 0.65em;
+body.celebrating .message-eyebrow {
+    animation: textFade 1.2s 2s ease forwards;
+}
+
+/* MAIN TITLE */
+
+.birthday-title {
+    color: var(--light-pink);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(55px, 10vw, 108px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    text-shadow:
+        0 0 15px rgba(255, 184, 214, 0.25),
+        0 0 45px rgba(239, 144, 190, 0.18);
+    opacity: 0;
+}
+
+body.celebrating .birthday-title {
+    animation: titleReveal 1.6s 2.2s ease forwards;
+}
+
+/* AUNTY NAME */
+
+.birthday-name {
+    margin-top: 17px;
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(29px, 5vw, 48px);
+    font-weight: 400;
     font-style: italic;
+    letter-spacing: 2px;
+    opacity: 0;
 }
 
-.golden-line {
+body.celebrating .birthday-name {
+    animation: textFade 1.5s 3.1s ease forwards;
+}
+
+/* GOLDEN DIVIDER */
+
+.golden-divider {
     width: 0;
     height: 1px;
     margin: 30px auto;
     background: linear-gradient(
         90deg,
         transparent,
-        #D6AD70,
+        var(--gold),
+        var(--pink),
+        var(--gold),
         transparent
     );
+    box-shadow: 0 0 12px rgba(233, 193, 138, 0.4);
 }
 
-.birthday-message p {
-    color: #D9C7CE;
-    font-size: clamp(13px, 2vw, 17px);
-    letter-spacing: 1px;
-    line-height: 1.8;
+body.celebrating .golden-divider {
+    animation: dividerReveal 1.4s 3.6s ease forwards;
 }
 
-.heart {
-    color: #E9A9BC;
-    font-size: 25px;
-    margin-top: 25px;
+/* BIRTHDAY WISH */
+
+.birthday-wish {
+    color: #fff0f5;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(21px, 3.4vw, 31px);
+    font-weight: 400;
+    line-height: 1.5;
+    padding: 0 10px;
     opacity: 0;
 }
 
-#entrance.celebrating .spotlight {
-    animation: spotlightReveal 2.5s ease forwards;
+body.celebrating .birthday-wish {
+    animation: textFade 1.5s 4.1s ease forwards;
 }
 
-#entrance.celebrating .birthday-message {
-    visibility: visible;
-    animation: messageReveal 2.5s 1.2s ease forwards;
+/* SECOND WISH */
+
+.birthday-subwish {
+    margin-top: 13px;
+    color: rgba(255, 226, 237, 0.72);
+    font-size: clamp(11px, 2vw, 14px);
+    font-weight: 300;
+    letter-spacing: 1.2px;
+    line-height: 1.8;
+    opacity: 0;
 }
 
-#entrance.celebrating .golden-line {
-    animation: lineReveal 1.5s 2.5s ease forwards;
+body.celebrating .birthday-subwish {
+    animation: textFade 1.5s 4.7s ease forwards;
 }
 
-#entrance.celebrating .heart {
-    animation: heartReveal 1s 3.3s ease forwards;
+/* HEART */
+
+.message-heart {
+    margin-top: 28px;
+    color: var(--pink);
+    font-size: 30px;
+    opacity: 0;
+    text-shadow: 0 0 18px rgba(255, 174, 205, 0.7);
 }
+
+body.celebrating .message-heart {
+    animation:
+        heartReveal 1.2s 5.2s ease forwards,
+        heartPulse 2.5s 6.4s ease-in-out infinite;
+}
+
+/* LIVE STATUS */
+
+.live-status {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* ANIMATIONS */
 
 @keyframes spotlightReveal {
     0% {
-        transform: translate(-50%, -50%) scale(0);
         opacity: 0;
+        transform: translate(-50%, -50%) scale(0.1);
     }
 
-    50% {
+    35% {
         opacity: 1;
     }
 
     100% {
-        transform: translate(-50%, -50%) scale(5);
-        opacity: 1;
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1.25);
     }
 }
 
 @keyframes messageReveal {
-    from {
+    0% {
         opacity: 0;
-        transform: translate(-50%, -35%);
-        filter: blur(15px);
+        transform: translateY(35px) scale(0.96);
+        filter: blur(12px);
     }
 
-    to {
+    100% {
         opacity: 1;
-        transform: translate(-50%, -50%);
+        transform: translateY(0) scale(1);
         filter: blur(0);
     }
 }
 
-@keyframes lineReveal {
+@keyframes titleReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(35px);
+        filter: blur(15px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes textFade {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+        filter: blur(5px);
+    }
+
     to {
-        width: min(240px, 70%);
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes dividerReveal {
+    from {
+        width: 0;
+        opacity: 0;
+    }
+
+    to {
+        width: min(260px, 65%);
+        opacity: 1;
     }
 }
 
 @keyframes heartReveal {
     from {
         opacity: 0;
-        transform: scale(0.5);
+        transform: scale(0.4);
     }
 
     to {
-        opacity: 1;
+        opacity: 0.9;
         transform: scale(1);
     }
 }
 
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+@keyframes heartPulse {
+    0%, 100% {
+        text-shadow: 0 0 12px rgba(255, 174, 205, 0.4);
+    }
+
+    50% {
+        text-shadow: 0 0 28px rgba(255, 174, 205, 0.9);
+    }
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
-    .eyebrow {
-        font-size: 9px;
-        letter-spacing: 3px;
+    #entrance {
+        padding: 20px;
     }
 
-    .birthday-message p {
-        max-width: 300px;
-        margin: auto;
+    .message-eyebrow {
+        font-size: 8px;
+        letter-spacing: 3px;
+        margin-bottom: 24px;
+    }
+
+    .birthday-title {
+        letter-spacing: -1px;
+    }
+
+    .birthday-name {
+        letter-spacing: 1px;
+    }
+
+    .golden-divider {
+        margin: 24px auto;
+    }
+
+    .birthday-subwish {
+        letter-spacing: 0.5px;
     }
 }
 
+/* REDUCED MOTION */
+
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+    }
+
+    body.celebrating .birthday-message,
+    body.celebrating .birthday-title,
+    body.celebrating .birthday-name,
+    body.celebrating .birthday-wish,
+    body.celebrating .birthday-subwish,
+    body.celebrating .message-eyebrow,
+    body.celebrating .message-heart,
+    body.celebrating .golden-divider,
+    body.celebrating .spotlight {
         animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
     }
 }
