@@ -17,38 +17,31 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="CSS/cake.css">
-
     <script src="JavaScript/cake.js" defer></script>
 </head>
 
 <body class="cake-page">
 
-    <!-- BACKGROUND PARTICLES -->
     <canvas id="cakeParticles"></canvas>
 
-    <!-- BACK HOME -->
     <a href="index.html" class="back-home">
         <span class="back-arrow">←</span>
         <span>BACK TO HOME</span>
     </a>
 
-    <!-- MAIN CELEBRATION -->
     <main class="cake-container">
 
         <header class="cake-heading">
             <p class="cake-eyebrow">MADE WITH LOVE</p>
-
             <h1>A Little Birthday Magic</h1>
-
             <p class="cake-intro">
                 Something special is waiting for you...
             </p>
         </header>
 
-        <!-- CAKE AND PANDA SCENE -->
+        <!-- PANDA AND CAKE -->
         <section class="celebration-scene">
 
-            <!-- PANDA CHARACTER -->
             <div class="panda-area" id="pandaArea">
 
                 <div class="panda-sparkle sparkle-one">✦</div>
@@ -79,10 +72,8 @@
                     </div>
 
                     <div class="panda-body"></div>
-
                     <div class="panda-arm panda-arm-left"></div>
                     <div class="panda-arm panda-arm-right"></div>
-
                     <div class="panda-foot panda-foot-left"></div>
                     <div class="panda-foot panda-foot-right"></div>
 
@@ -94,18 +85,14 @@
 
             </div>
 
-            <!-- BIRTHDAY CAKE -->
             <div class="cake-area">
 
-                <!-- Warm light behind the cake -->
                 <div class="cake-glow"></div>
 
-                <!-- Decorative background sparkles -->
                 <div class="cake-decoration-sparkle cake-sparkle-one">✦</div>
                 <div class="cake-decoration-sparkle cake-sparkle-two">✧</div>
                 <div class="cake-decoration-sparkle cake-sparkle-three">✦</div>
 
-                <!-- CANDLES -->
                 <div class="candles" id="candles">
 
                     <div class="candle">
@@ -140,46 +127,32 @@
 
                 </div>
 
-                <!-- CAKE STAND -->
                 <div class="cake-stand">
-
                     <div class="cake-stand-top"></div>
-
                     <div class="cake-stand-stem"></div>
-
                     <div class="cake-stand-base"></div>
-
                     <div class="cake-stand-highlight"></div>
-
                 </div>
 
-                <!-- CAKE -->
                 <div class="cake">
 
-                    <!-- TOP TIER -->
                     <div class="cake-top">
-
                         <div class="cake-frosting"></div>
 
                         <div class="cake-top-decoration">
-
                             <span class="cream-rosette">✿</span>
                             <span class="cream-pearl"></span>
                             <span class="cream-rosette">✿</span>
                             <span class="cream-pearl"></span>
                             <span class="cream-rosette">✿</span>
-
                         </div>
 
                         <div class="cake-fruit cake-fruit-one"></div>
                         <div class="cake-fruit cake-fruit-two"></div>
                         <div class="cake-fruit cake-fruit-three"></div>
-
                     </div>
 
-                    <!-- MIDDLE TIER -->
                     <div class="cake-middle">
-
                         <div class="cake-middle-highlight"></div>
 
                         <div class="cake-decoration">
@@ -189,23 +162,15 @@
                         </div>
 
                         <div class="cake-side-pearls">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
+                            <span></span><span></span>
+                            <span></span><span></span>
+                            <span></span><span></span>
+                            <span></span><span></span>
                         </div>
-
                     </div>
 
-                    <!-- BOTTOM TIER -->
                     <div class="cake-bottom">
-
                         <div class="cake-drips"></div>
-
                         <div class="cake-bottom-border"></div>
 
                         <div class="cake-bottom-decoration">
@@ -215,10 +180,8 @@
                             <span>♡</span>
                             <span>✦</span>
                         </div>
-
                     </div>
 
-                    <!-- CAKE PLATE -->
                     <div class="cake-plate"></div>
 
                 </div>
@@ -227,18 +190,14 @@
 
         </section>
 
-        <!-- INSTRUCTION -->
+        <!-- BLOW THE CANDLES -->
         <section class="blow-section" id="blowSection">
 
             <p class="blow-instruction" id="blowInstruction">
                 Make a wish and blow out the candles!
             </p>
 
-            <button
-                type="button"
-                class="blow-button"
-                id="blowCandles"
-            >
+            <button type="button" class="blow-button" id="blowCandles">
                 <span>✧</span>
                 BLOW THE CANDLES
                 <span>✧</span>
@@ -250,18 +209,12 @@
 
         </section>
 
-        <!-- BIRTHDAY MESSAGE AFTER BLOWING -->
-        <section
-            class="after-wish"
-            id="afterWish"
-            aria-live="polite"
-        >
+        <!-- AFTER BLOWING -->
+        <section class="after-wish" id="afterWish" aria-live="polite">
 
             <div class="wish-sparkle">✦</div>
 
-            <p class="wish-eyebrow">
-                A WISH JUST FOR YOU
-            </p>
+            <p class="wish-eyebrow">A WISH JUST FOR YOU</p>
 
             <h2>May All Your Wishes Come True</h2>
 
@@ -272,10 +225,169 @@
 
             <div class="wish-heart">♡</div>
 
+            <button type="button" class="continue-button" id="continueSurprise">
+                CONTINUE THE SURPRISE ↓
+            </button>
+
         </section>
 
     </main>
 
-</body>
+    <!-- MORE BIRTHDAY SURPRISES -->
+    <section class="journey-section" id="surpriseJourney" aria-label="More birthday surprises">
 
+        <header class="journey-heading">
+            <p class="journey-eyebrow">A FEW MORE LITTLE SURPRISES</p>
+            <h2>Made of Beautiful Moments</h2>
+            <p>Every little moment deserves to be remembered.</p>
+        </header>
+
+        <!-- MEMORY GALLERY -->
+        <div class="memory-grid" aria-label="Memory gallery placeholders">
+
+            <article class="memory-card">
+                <div class="memory-photo">
+                    A favourite memory
+                    <span>PHOTO 01 — ADD YOUR PHOTO</span>
+                </div>
+                <h3>Beautiful Moments</h3>
+                <p>
+                    Some moments become precious simply because
+                    they are shared with you.
+                </p>
+            </article>
+
+            <article class="memory-card">
+                <div class="memory-photo">
+                    A happy day
+                    <span>PHOTO 02 — ADD YOUR PHOTO</span>
+                </div>
+                <h3>Little Reasons to Smile</h3>
+                <p>
+                    The smallest memories often leave the
+                    warmest feelings.
+                </p>
+            </article>
+
+            <article class="memory-card">
+                <div class="memory-photo">
+                    A moment to cherish
+                    <span>PHOTO 03 — ADD YOUR PHOTO</span>
+                </div>
+                <h3>Always Cherished</h3>
+                <p>
+                    Wishing for many more days filled with
+                    warmth and happiness.
+                </p>
+            </article>
+
+        </div>
+
+        <!-- SURPRISE GIFT -->
+        <section class="gift-panel" aria-labelledby="giftTitle">
+
+            <p class="journey-eyebrow">A LITTLE SOMETHING FOR YOU</p>
+
+            <h3 id="giftTitle">A Surprise Gift</h3>
+
+            <p>There is a little message waiting inside.</p>
+
+            <button
+                type="button"
+                class="gift-button"
+                id="giftButton"
+                aria-label="Open the surprise gift"
+                aria-expanded="false"
+            >
+                <span class="gift-bow"></span>
+                <span class="gift-lid"></span>
+                <span class="gift-box"></span>
+                <span class="gift-ribbon-v"></span>
+                <span class="gift-ribbon-h"></span>
+            </button>
+
+            <div class="gift-message" id="giftMessage" aria-live="polite">
+                <p>
+                    Your kindness makes ordinary days feel special.
+                    May life return that kindness to you in countless
+                    beautiful ways. ♡
+                </p>
+            </div>
+
+        </section>
+
+        <!-- BIRTHDAY LETTER -->
+        <section class="letter-panel" aria-labelledby="letterTitle">
+
+            <p class="journey-eyebrow">WORDS FROM THE HEART</p>
+
+            <h3 id="letterTitle">A Little Birthday Letter</h3>
+
+            <p>Some wishes deserve more than just a few words.</p>
+
+            <button
+                type="button"
+                class="journey-button"
+                id="letterButton"
+                aria-expanded="false"
+            >
+                OPEN YOUR LETTER ♡
+            </button>
+
+            <div class="letter-content" id="letterContent">
+
+                <div class="letter-paper">
+
+                    <p class="letter-salutation">Dear Aunty,</p>
+
+                    <p>
+                        On your special day, I just want to wish you
+                        a life filled with peace, good health, and
+                        countless reasons to smile. Your warmth and
+                        kindness make a difference in the lives around
+                        you, and I hope you always receive the same
+                        goodness you share with others.
+                    </p>
+
+                    <p>
+                        May the year ahead bring beautiful moments,
+                        new memories, and all the happiness your heart
+                        deserves. Thank you for being someone so special.
+                    </p>
+
+                    <p class="letter-signoff">
+                        With love and warm wishes,<br>
+                        Your family ♡
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- GRAND FINALE -->
+        <section class="finale" id="finale" aria-live="polite">
+
+            <div class="finale-stars">✦ ✧ ✦</div>
+
+            <p class="journey-eyebrow">ONE LAST WISH</p>
+
+            <h2>Happy Birthday, Aunty</h2>
+
+            <p>
+                May your days be gentle, your heart be happy,
+                and your life be filled with the love and joy
+                you so freely give to others.
+            </p>
+
+            <div class="finale-sign">
+                WITH LOVE, ALWAYS ♡
+            </div>
+
+        </section>
+
+    </section>
+
+</body>
 </html>
