@@ -1,172 +1,79 @@
 
 /* =========================================
    BIRTHDAY SURPRISE
-   PHASE 03 — CAKE & PANDA
-   CINEMATIC BLOWING EXPERIENCE
+   PHASE 03 — CINEMATIC CAKE EXPERIENCE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // =====================================
-    // ELEMENTS
-    // =====================================
-
     const body = document.body;
 
     const canvas = document.getElementById("cakeParticles");
-    const ctx = canvas ? canvas.getContext("2d") : null;
+    const ctx = canvas?.getContext("2d");
 
     const blowButton = document.getElementById("blowCandles");
-    const blowInstruction = document.getElementById("blowInstruction");
-
+    const instruction = document.getElementById("blowInstruction");
     const afterWish = document.getElementById("afterWish");
-    const pandaCaption = document.getElementById("pandaCaption");
 
     const panda = document.getElementById("panda");
+    const pandaArea = document.querySelector(".panda-area");
     const pandaHead = document.querySelector(".panda-head");
+    const pandaCaption = document.getElementById("pandaCaption");
 
-    const candles = Array.from(document.querySelectorAll(".candle"));
+    const candles = [...document.querySelectorAll(".candle")];
 
-    if (!blowButton || !afterWish || !canvas || !ctx || !candles.length) {
-        console.error("Cake experience: Required HTML elements are missing.");
+    if (!canvas || !ctx || !blowButton || !afterWish ||
+        !panda || !pandaArea || !candles.length) {
+        console.error("Cake experience: Required elements are missing.");
         return;
     }
-
-    // =====================================
-    // STATE
-    // =====================================
-
-    let celebrationStarted = false;
-    let particles = [];
-    let windAnimation = null;
 
     const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // =====================================
-    // ANIMATION STYLES
-    // =====================================
+    let started = false;
+    let particles = [];
+    let windFrame = null;
+    let particleFrame = null;
+    let recognition = null;
+    let listening = false;
 
-    const animationStyles = document.createElement("style");
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
-    animationStyles.textContent = `
-        #panda.panda-preparing {
-            animation: pandaPrepare 0.65s ease-in-out forwards;
-            transform-origin: center bottom;
-        }
-
-        #panda.panda-blowing {
-            animation: pandaBlow 1.15s ease-in-out forwards;
-            transform-origin: center bottom;
-        }
-
-        #panda.panda-celebrating {
-            animation: pandaCelebrate 0.75s ease-in-out 2;
-            transform-origin: center bottom;
-        }
-
-        .panda-head.panda-preparing {
-            animation: pandaHeadPrepare 0.65s ease-in-out forwards;
-            transform-origin: center bottom;
-        }
-
-        .panda-head.panda-blowing {
-            animation: pandaHeadBlow 1.15s ease-in-out forwards;
-            transform-origin: center bottom;
-        }
-
-        .candle .flame {
-            transform-origin: center bottom;
-            transition:
-                opacity 0.25s ease,
-                transform 0.25s ease;
-        }
-
-        .candle .flame.flame-bending {
-            transform: rotate(-28deg) scaleX(0.75);
-            filter: brightness(1.4);
-        }
-
-        .candle .flame.flame-extinguished {
-            opacity: 0 !important;
-            transform: translateY(5px) scale(0.1) !important;
-        }
-
-        @keyframes pandaPrepare {
-            0% { transform: translateY(0) scale(1); }
-            55% { transform: translateY(-5px) scale(1.015); }
-            100% { transform: translateY(0) scale(1); }
-        }
-
-        @keyframes pandaBlow {
-            0% { transform: translateX(0) scale(1); }
-            25% { transform: translateX(5px) scale(1.02); }
-            55% { transform: translateX(12px) scale(1.035); }
-            100% { transform: translateX(0) scale(1); }
-        }
-
-        @keyframes pandaCelebrate {
-            0%, 100% { transform: translateY(0) rotate(0); }
-            50% { transform: translateY(-12px) rotate(-3deg); }
-        }
-
-        @keyframes pandaHeadPrepare {
-            0%, 100% { transform: rotate(0); }
-            50% { transform: rotate(5deg) translateY(2px); }
-        }
-
-        @keyframes pandaHeadBlow {
-            0% { transform: rotate(0) translateX(0); }
-            35% { transform: rotate(-9deg) translateX(8px); }
-            70% { transform: rotate(-5deg) translateX(5px); }
-            100% { transform: rotate(0) translateX(0); }
-        }
-    `;
-
-    document.head.appendChild(animationStyles);
-
-    // =====================================
-    // CANVAS CONFIGURATION
-    // =====================================
-
-    let canvasWidth = window.innerWidth;
-    let canvasHeight = window.innerHeight;
+    /* =====================================
+       CANVAS
+    ===================================== */
 
     function resizeCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
-        const pixelRatio = Math.min(
-            window.devicePixelRatio || 1,
-            2
-        );
+        width = window.innerWidth;
+        height = window.innerHeight;
 
-        canvasWidth = window.innerWidth;
-        canvasHeight = window.innerHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
 
-        canvas.width = canvasWidth * pixelRatio;
-        canvas.height = canvasHeight * pixelRatio;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
 
-        canvas.style.width = canvasWidth + "px";
-        canvas.style.height = canvasHeight + "px";
-
-        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
-    // The canvas must be above the cake to display the moving air.
     canvas.style.position = "fixed";
     canvas.style.inset = "0";
     canvas.style.pointerEvents = "none";
     canvas.style.zIndex = "4";
 
     resizeCanvas();
-
     window.addEventListener("resize", resizeCanvas);
 
-    // =====================================
-    // PARTICLE COLORS
-    // =====================================
+    /* =====================================
+       PARTICLES
+    ===================================== */
 
-    const particleColors = [
+    const colors = [
         "#f2b9cc",
         "#ffe3ed",
         "#e9c18a",
@@ -174,69 +81,48 @@ document.addEventListener("DOMContentLoaded", () => {
         "#d98eaf"
     ];
 
-    // =====================================
-    // PARTICLE CLASS
-    // =====================================
-
     class Particle {
-
         constructor(x, y, type = "sparkle") {
-
             this.x = x;
             this.y = y;
             this.type = type;
+            this.life = 100;
 
-            this.color = particleColors[
-                Math.floor(Math.random() * particleColors.length)
+            this.color = colors[
+                Math.floor(Math.random() * colors.length)
             ];
 
             if (type === "smoke") {
-
                 this.size = Math.random() * 5 + 4;
-
-                this.velocityX = (Math.random() - 0.5) * 1.2;
-                this.velocityY = -(Math.random() * 1.5 + 0.7);
-
-                this.life = 100;
-                this.opacity = 0.38;
-
+                this.vx = (Math.random() - .5) * .8;
+                this.vy = -(Math.random() * 1.3 + .6);
+                this.opacity = .34;
             } else {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3 + .8;
 
                 this.size = Math.random() * 3 + 1.5;
-
-                const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 3.5 + 0.8;
-
-                this.velocityX = Math.cos(angle) * speed;
-                this.velocityY = Math.sin(angle) * speed;
-
-                this.life = 100;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
                 this.opacity = 1;
             }
 
-            this.decay = Math.random() * 0.7 + 0.45;
+            this.decay = Math.random() * .6 + .45;
         }
 
         update() {
-
-            this.x += this.velocityX;
-            this.y += this.velocityY;
+            this.x += this.vx;
+            this.y += this.vy;
 
             if (this.type === "smoke") {
-
-                this.velocityX += Math.sin(this.life * 0.08) * 0.012;
-                this.velocityY *= 0.99;
-
-                this.size += 0.035;
-                this.opacity *= 0.985;
-
+                this.vx += Math.sin(this.life * .07) * .01;
+                this.vy *= .99;
+                this.size += .04;
+                this.opacity *= .985;
             } else {
-
-                this.velocityX *= 0.985;
-                this.velocityY *= 0.985;
-
-                this.velocityY += 0.015;
-
+                this.vx *= .985;
+                this.vy *= .985;
+                this.vy += .012;
                 this.opacity -= this.decay / 100;
             }
 
@@ -244,95 +130,39 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         draw() {
-
             ctx.save();
-
             ctx.globalAlpha = Math.max(0, this.opacity);
 
             if (this.type === "smoke") {
-
-                ctx.fillStyle = "rgba(245, 220, 235, 0.42)";
-                ctx.shadowBlur = 15;
+                ctx.fillStyle = "rgba(255,235,245,.4)";
                 ctx.shadowColor = "#f2b9cc";
-
+                ctx.shadowBlur = 15;
             } else {
-
                 ctx.fillStyle = this.color;
-                ctx.shadowBlur = 12;
                 ctx.shadowColor = this.color;
+                ctx.shadowBlur = 12;
             }
 
             ctx.beginPath();
-
-            ctx.arc(
-                this.x,
-                this.y,
-                this.size,
-                0,
-                Math.PI * 2
-            );
-
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
         }
     }
 
-    // =====================================
-    // PARTICLE HELPERS
-    // =====================================
-
-    function createBurst(x, y, amount = 50, type = "sparkle") {
-
+    function burst(x, y, amount = 35, type = "sparkle") {
         if (reducedMotion) return;
 
         for (let i = 0; i < amount; i++) {
             particles.push(new Particle(x, y, type));
         }
 
-        if (particles.length > 700) {
-            particles.splice(0, particles.length - 700);
+        if (particles.length > 650) {
+            particles.splice(0, particles.length - 650);
         }
     }
 
-    function createSmoke(x, y) {
-
-        if (reducedMotion) return;
-
-        createBurst(x, y, 16, "smoke");
-    }
-
-    // =====================================
-    // ATMOSPHERE
-    // =====================================
-
-    function createAtmosphere() {
-
-        if (reducedMotion) return;
-
-        for (let i = 0; i < 35; i++) {
-
-            const particle = new Particle(
-                Math.random() * canvasWidth,
-                Math.random() * canvasHeight
-            );
-
-            particle.velocityX *= 0.12;
-            particle.velocityY = -Math.random() * 0.25;
-            particle.size = Math.random() * 2 + 0.7;
-            particle.opacity = Math.random() * 0.4;
-
-            particles.push(particle);
-        }
-    }
-
-    createAtmosphere();
-
-    // =====================================
-    // POSITION HELPERS
-    // =====================================
-
-    function getElementCenter(element) {
-
+    function centerOf(element) {
         const rect = element.getBoundingClientRect();
 
         return {
@@ -341,505 +171,336 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    function getPandaMouthPosition() {
+    function mouthPosition() {
+        const mouth = document.querySelector(".panda-mouth");
 
-        const mouth = document.querySelector(
-            ".panda-mouth, .panda-nose, .panda-face .nose"
-        );
+        if (mouth) return centerOf(mouth);
 
-        if (mouth) {
-            return getElementCenter(mouth);
-        }
-
-        if (pandaHead) {
-
-            const rect = pandaHead.getBoundingClientRect();
-
-            return {
-                x: rect.left + rect.width * 0.78,
-                y: rect.top + rect.height * 0.68
-            };
-        }
-
-        if (panda) {
-
-            const rect = panda.getBoundingClientRect();
-
-            return {
-                x: rect.left + rect.width * 0.8,
-                y: rect.top + rect.height * 0.35
-            };
-        }
+        const rect = pandaHead.getBoundingClientRect();
 
         return {
-            x: canvasWidth * 0.25,
-            y: canvasHeight * 0.5
+            x: rect.left + rect.width * .8,
+            y: rect.top + rect.height * .7
         };
     }
 
-    function getFlamePosition(candle) {
-
+    function flamePosition(candle) {
         const flame = candle.querySelector(".flame");
-
-        if (!flame) return null;
-
-        return getElementCenter(flame);
+        return flame ? centerOf(flame) : null;
     }
 
-    // =====================================
-    // WIND ANIMATION
-    // =====================================
+    /* =====================================
+       PARTICLE RENDER LOOP
+    ===================================== */
 
-    function drawWindRibbon(start, end, progress, offset, time) {
+    function renderParticles() {
+        ctx.clearRect(0, 0, width, height);
 
-        if (progress <= 0) return;
+        particles = particles.filter(p => p.life > 0);
 
-        const currentX = start.x + (end.x - start.x) * progress;
-        const currentY = start.y + (end.y - start.y) * progress;
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
 
-        const wave = Math.sin(time * 0.012 + offset) * 15;
+        particleFrame = requestAnimationFrame(renderParticles);
+    }
 
-        const controlX =
-            start.x + (currentX - start.x) * 0.52;
+    for (let i = 0; i < 28; i++) {
+        const p = new Particle(
+            Math.random() * width,
+            Math.random() * height
+        );
 
-        const controlY =
-            start.y + (currentY - start.y) * 0.48 + wave;
+        p.vx *= .1;
+        p.vy = -Math.random() * .2;
+        p.opacity = Math.random() * .35;
+        p.size = Math.random() * 2 + .5;
+
+        particles.push(p);
+    }
+
+    renderParticles();
+
+    /* =====================================
+       PANDA STATES
+    ===================================== */
+
+    function clearPandaStates() {
+        pandaArea.classList.remove(
+            "panda-approaching",
+            "panda-at-cake",
+            "panda-blowing",
+            "panda-celebrating"
+        );
+
+        panda.classList.remove(
+            "panda-preparing",
+            "panda-blowing",
+            "panda-celebrating"
+        );
+
+        pandaHead.classList.remove(
+            "panda-preparing",
+            "panda-blowing",
+            "panda-happy"
+        );
+    }
+
+    function setCaption(text) {
+        if (pandaCaption) pandaCaption.textContent = text;
+    }
+
+    /* =====================================
+       WIND EFFECT
+    ===================================== */
+
+    function drawWindRibbon(start, end, progress, index, time) {
+        const x = start.x + (end.x - start.x) * progress;
+        const y = start.y + (end.y - start.y) * progress;
+
+        const wave = Math.sin(time * .014 + index) * 12;
+
+        const controlX = start.x + (x - start.x) * .5;
+        const controlY = start.y + (y - start.y) * .5 + wave;
 
         ctx.save();
 
-        ctx.globalAlpha = (1 - progress * 0.55) * 0.65;
+        ctx.globalAlpha = .7 * (1 - progress * .4);
+
+        const gradient = ctx.createLinearGradient(
+            start.x, start.y, x, y
+        );
+
+        gradient.addColorStop(0, "rgba(255,255,255,.05)");
+        gradient.addColorStop(.5, "rgba(255,225,239,.85)");
+        gradient.addColorStop(1, "rgba(255,255,255,.9)");
 
         ctx.beginPath();
-
         ctx.moveTo(start.x, start.y);
 
         ctx.quadraticCurveTo(
             controlX,
             controlY,
-            currentX,
-            currentY
+            x,
+            y
         );
-
-        const gradient = ctx.createLinearGradient(
-            start.x,
-            start.y,
-            currentX,
-            currentY
-        );
-
-        gradient.addColorStop(0, "rgba(255,255,255,0.05)");
-        gradient.addColorStop(0.45, "rgba(255,235,245,0.8)");
-        gradient.addColorStop(1, "rgba(255,255,255,0.9)");
 
         ctx.strokeStyle = gradient;
-        ctx.lineWidth = 5 + Math.sin(time * 0.01 + offset) * 1.5;
+        ctx.lineWidth = 5;
         ctx.lineCap = "round";
-
         ctx.shadowBlur = 18;
         ctx.shadowColor = "#ffd9e8";
-
-        ctx.stroke();
-
-        // A thinner highlight creates a soft airflow appearance.
-        ctx.beginPath();
-
-        ctx.moveTo(start.x, start.y - 4);
-
-        ctx.quadraticCurveTo(
-            controlX,
-            controlY - 7,
-            currentX,
-            currentY - 4
-        );
-
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
-        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         ctx.restore();
+
+        if (Math.random() > .7) {
+            burst(x, y, 1);
+        }
     }
 
-    function drawWind(start, targets, elapsed, time) {
+    /* =====================================
+       EXTINGUISH CANDLES
+    ===================================== */
 
-        targets.forEach((target, index) => {
+    function bendFlame(candle) {
+        const flame = candle.querySelector(".flame");
 
-            const delay = index * 170;
-            const duration = 520;
+        if (!flame) return;
 
-            const rawProgress = (elapsed - delay) / duration;
-
-            if (rawProgress <= 0 || rawProgress >= 1) return;
-
-            const progress = 1 - Math.pow(1 - rawProgress, 2);
-
-            drawWindRibbon(
-                start,
-                target,
-                progress,
-                index * 1.7,
-                time
-            );
-
-            // Small glowing air particles travel with the wind.
-            if (!reducedMotion && Math.random() > 0.48) {
-
-                const x = start.x + (target.x - start.x) * progress;
-                const y = start.y + (target.y - start.y) * progress;
-
-                particles.push(
-                    new Particle(x, y, "sparkle")
-                );
-
-                if (particles.length > 700) {
-                    particles.shift();
-                }
-            }
-        });
+        flame.classList.add("flame-bending");
     }
-
-    // =====================================
-    // CANDLE EXTINGUISHING
-    // =====================================
 
     function extinguishCandle(candle) {
-
         const flame = candle.querySelector(".flame");
 
         if (!flame || flame.classList.contains("flame-extinguished")) {
             return;
         }
 
-        const position = getFlamePosition(candle);
+        const position = flamePosition(candle);
 
         flame.classList.remove("flame-bending");
         flame.classList.add("flame-extinguished");
 
         if (position) {
-
-            createSmoke(position.x, position.y);
-
-            createBurst(
-                position.x,
-                position.y,
-                8,
-                "sparkle"
-            );
+            burst(position.x, position.y, 12, "smoke");
+            burst(position.x, position.y, 9, "sparkle");
         }
     }
 
-    function bendCandleFlame(candle) {
+    /* =====================================
+       CELEBRATION FINISH
+    ===================================== */
 
-        const flame = candle.querySelector(".flame");
-
-        if (!flame || flame.classList.contains("flame-extinguished")) {
-            return;
+    function finishCelebration() {
+        if (instruction) {
+            instruction.textContent = "What a beautiful birthday! ♡";
         }
 
-        flame.classList.add("flame-bending");
+        setCaption("You deserve all the happiness! ♡");
+
+        pandaArea.classList.remove("panda-blowing");
+        pandaArea.classList.add("panda-celebrating");
+
+        panda.classList.add("panda-celebrating");
+        pandaHead.classList.add("panda-happy");
+
+        afterWish.classList.add("show");
+
+        const pandaPosition = centerOf(panda);
+        burst(pandaPosition.x, pandaPosition.y, 65);
+
+        burst(width / 2, height * .43, 100);
+
+        setTimeout(() => {
+            burst(width * .28, height * .4, 40);
+            burst(width * .72, height * .4, 40);
+        }, 400);
     }
 
-    // =====================================
-    // PANDA ANIMATIONS
-    // =====================================
-
-    function setPandaState(state) {
-
-        if (panda) {
-
-            panda.classList.remove(
-                "panda-preparing",
-                "panda-blowing",
-                "panda-celebrating"
-            );
-
-            if (state) {
-                panda.classList.add("panda-" + state);
-            }
-        }
-
-        if (pandaHead) {
-
-            pandaHead.classList.remove(
-                "panda-preparing",
-                "panda-blowing"
-            );
-
-            if (state === "preparing" || state === "blowing") {
-                pandaHead.classList.add("panda-" + state);
-            }
-
-            if (state === "celebrating") {
-                pandaHead.classList.add("panda-happy");
-            }
-        }
-    }
-
-    // =====================================
-    // CELEBRATION
-    // =====================================
-
-    function pandaCelebration() {
-
-        setPandaState("celebrating");
-
-        if (pandaCaption) {
-            pandaCaption.textContent = "You did it! Happy Birthday! ♡";
-        }
-
-        if (panda) {
-
-            const position = getElementCenter(panda);
-
-            createBurst(
-                position.x,
-                position.y,
-                75,
-                "sparkle"
-            );
-        }
-    }
-
-    // =====================================
-    // MAIN BLOW SEQUENCE
-    // =====================================
+    /* =====================================
+       MAIN SEQUENCE
+    ===================================== */
 
     function blowCandles() {
+        if (started) return;
 
-        if (celebrationStarted) return;
-
-        celebrationStarted = true;
-
+        started = true;
         blowButton.disabled = true;
-
-        body.classList.add("blown");
 
         stopVoiceRecognition();
 
-        if (voiceButton) {
-            voiceButton.disabled = true;
+        if (voiceButton) voiceButton.disabled = true;
+
+        if (instruction) {
+            instruction.textContent = "A little birthday magic is beginning...";
         }
 
-        if (blowInstruction) {
-            blowInstruction.textContent = "Watch the birthday magic... ♡";
-        }
+        /* Step 1: Panda prepares to move */
+        clearPandaStates();
 
-        if (pandaCaption) {
-            pandaCaption.textContent = "Take a deep breath...";
-        }
+        setCaption("Wait... let me come closer! ♡");
 
-        // Sort candles from left to right.
-        const sortedCandles = [...candles].sort((a, b) => {
-            return (
-                getElementCenter(a).x -
-                getElementCenter(b).x
-            );
-        });
-
-        // ---------------------------------
-        // STEP 1: PANDA PREPARES
-        // ---------------------------------
-
-        setPandaState("preparing");
+        panda.classList.add("panda-preparing");
 
         setTimeout(() => {
 
-            if (pandaCaption) {
-                pandaCaption.textContent = "Here comes a little birthday breeze...";
-            }
+            /* Step 2: Panda walks towards the cake */
+            panda.classList.remove("panda-preparing");
+            pandaArea.classList.add("panda-approaching");
 
-            // ---------------------------------
-            // STEP 2: PANDA BLOWS
-            // ---------------------------------
+            setCaption("Let me get closer to the candles...");
 
-            setPandaState("blowing");
+            setTimeout(() => {
 
-            const start = getPandaMouthPosition();
+                /* Step 3: Panda reaches the cake */
+                pandaArea.classList.remove("panda-approaching");
+                pandaArea.classList.add("panda-at-cake");
 
-            const targets = sortedCandles
-                .map(candle => getFlamePosition(candle))
-                .filter(Boolean);
+                setCaption("Ready? Here comes a big birthday wish!");
 
-            if (reducedMotion) {
+                setTimeout(() => {
 
-                sortedCandles.forEach((candle, index) => {
-                    setTimeout(() => extinguishCandle(candle), index * 150);
-                });
+                    /* Step 4: Panda leans forward and blows */
+                    pandaArea.classList.add("panda-blowing");
+                    panda.classList.add("panda-blowing");
+                    pandaHead.classList.add("panda-blowing");
 
-                setTimeout(finishCelebration, 900);
+                    setCaption("Foooooo...! ♡");
 
-                return;
-            }
-
-            // ---------------------------------
-            // STEP 3: WIND TRAVELS TO CANDLES
-            // ---------------------------------
-
-            const startTime = performance.now();
-
-            const totalDuration =
-                520 + Math.max(0, sortedCandles.length - 1) * 170;
-
-            let extinguished = new Set();
-
-            function animateWind(time) {
-
-                if (!celebrationStarted) return;
-
-                const elapsed = time - startTime;
-
-                ctx.clearRect(
-                    0,
-                    0,
-                    canvasWidth,
-                    canvasHeight
-                );
-
-                drawWind(
-                    start,
-                    targets,
-                    elapsed,
-                    time
-                );
-
-                // Each candle reacts as the wind reaches it.
-                sortedCandles.forEach((candle, index) => {
-
-                    const bendTime = index * 170 + 260;
-                    const extinguishTime = index * 170 + 490;
-
-                    if (
-                        elapsed >= bendTime &&
-                        !extinguished.has("b" + index)
-                    ) {
-
-                        bendCandleFlame(candle);
-
-                        extinguished.add("b" + index);
+                    if (instruction) {
+                        instruction.textContent = "Make a wish... ♡";
                     }
 
-                    if (
-                        elapsed >= extinguishTime &&
-                        !extinguished.has("e" + index)
-                    ) {
+                    const orderedCandles = [...candles].sort(
+                        (a, b) => centerOf(a).x - centerOf(b).x
+                    );
 
-                        extinguishCandle(candle);
+                    const targets = orderedCandles
+                        .map(flamePosition)
+                        .filter(Boolean);
 
-                        extinguished.add("e" + index);
+                    const start = mouthPosition();
+
+                    if (reducedMotion) {
+                        orderedCandles.forEach((candle, index) => {
+                            setTimeout(
+                                () => extinguishCandle(candle),
+                                index * 180
+                            );
+                        });
+
+                        setTimeout(finishCelebration, 1200);
+                        return;
                     }
-                });
 
-                if (elapsed < totalDuration + 120) {
+                    /* Step 5: Wind travels from panda to candles */
+                    const startTime = performance.now();
+                    const candleDelay = 190;
+                    const travelTime = 550;
+                    const totalTime =
+                        travelTime + (orderedCandles.length - 1) * candleDelay + 250;
 
-                    windAnimation = requestAnimationFrame(animateWind);
+                    const extinguished = new Set();
 
-                } else {
+                    function animateWind(time) {
+                        const elapsed = time - startTime;
 
-                    windAnimation = null;
+                        ctx.clearRect(0, 0, width, height);
 
-                    finishCelebration();
-                }
-            }
+                        targets.forEach((target, index) => {
+                            const localTime = elapsed - index * candleDelay;
+                            const progress = Math.min(
+                                1,
+                                Math.max(0, localTime / travelTime)
+                            );
 
-            windAnimation = requestAnimationFrame(animateWind);
+                            if (progress > 0 && progress < 1) {
+                                drawWindRibbon(
+                                    start,
+                                    target,
+                                    progress,
+                                    index,
+                                    time
+                                );
+                            }
 
-        }, 650);
-    }
+                            if (localTime >= 300 && !extinguished.has("bend" + index)) {
+                                bendFlame(orderedCandles[index]);
+                                extinguished.add("bend" + index);
+                            }
 
-    // =====================================
-    // FINISH CELEBRATION
-    // =====================================
+                            if (localTime >= 520 && !extinguished.has("out" + index)) {
+                                extinguishCandle(orderedCandles[index]);
+                                extinguished.add("out" + index);
+                            }
+                        });
 
-    function finishCelebration() {
+                        if (elapsed < totalTime) {
+                            windFrame = requestAnimationFrame(animateWind);
+                        } else {
+                            windFrame = null;
+                            finishCelebration();
+                        }
+                    }
 
-        if (blowInstruction) {
-            blowInstruction.textContent = "What a beautiful birthday! ♡";
-        }
+                    windFrame = requestAnimationFrame(animateWind);
 
-        if (pandaCaption) {
-            pandaCaption.textContent = "You deserve all the happiness! ♡";
-        }
+                }, 650);
 
-        // Reveal the final birthday wish.
-        afterWish.classList.add("show");
-
-        pandaCelebration();
-
-        // Final magical burst.
-        createBurst(
-            canvasWidth / 2,
-            canvasHeight * 0.45,
-            120,
-            "sparkle"
-        );
-
-        // A second celebration burst.
-        setTimeout(() => {
-
-            createBurst(
-                canvasWidth * 0.3,
-                canvasHeight * 0.4,
-                45,
-                "sparkle"
-            );
-
-            createBurst(
-                canvasWidth * 0.7,
-                canvasHeight * 0.4,
-                45,
-                "sparkle"
-            );
+            }, 1100);
 
         }, 350);
     }
 
     blowButton.addEventListener("click", blowCandles);
 
-    // =====================================
-    // PARTICLE RENDER LOOP
-    // =====================================
+    /* =====================================
+       VOICE COMMAND
+    ===================================== */
 
-    function animateParticles() {
-
-        // The wind animation draws its own frame.
-        // This loop handles the floating particles.
-        particles = particles.filter(particle => particle.life > 0);
-
-        particles.forEach(particle => {
-            particle.update();
-        });
-
-        if (!windAnimation) {
-
-            ctx.clearRect(
-                0,
-                0,
-                canvasWidth,
-                canvasHeight
-            );
-
-        }
-
-        particles.forEach(particle => {
-            particle.draw();
-        });
-
-        requestAnimationFrame(animateParticles);
-    }
-
-    animateParticles();
-
-    // =====================================
-    // VOICE RECOGNITION
-    // =====================================
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    let recognition = null;
-    let isListening = false;
-
-    // Create voice command button.
     const voiceButton = document.createElement("button");
 
     voiceButton.type = "button";
@@ -847,35 +508,27 @@ document.addEventListener("DOMContentLoaded", () => {
     voiceButton.className = "voice-blow-button";
     voiceButton.textContent = "🎙 ACTIVATE VOICE COMMAND";
 
-    blowButton.insertAdjacentElement(
-        "afterend",
-        voiceButton
-    );
+    blowButton.insertAdjacentElement("afterend", voiceButton);
 
     const voiceStatus = document.createElement("p");
 
     voiceStatus.className = "voice-status";
     voiceStatus.setAttribute("aria-live", "polite");
 
-    voiceButton.insertAdjacentElement(
-        "afterend",
-        voiceStatus
-    );
+    voiceButton.insertAdjacentElement("afterend", voiceStatus);
 
-    function updateVoiceStatus(message) {
-        voiceStatus.textContent = message;
-    }
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
     function stopVoiceRecognition() {
-
-        if (recognition && isListening) {
-
-            isListening = false;
+        if (recognition && listening) {
+            listening = false;
 
             try {
                 recognition.stop();
             } catch (error) {
-                console.warn("Voice recognition could not stop:", error);
+                console.warn("Could not stop voice recognition:", error);
             }
         }
 
@@ -885,19 +538,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function startVoiceRecognition() {
-
-        if (celebrationStarted) return;
+        if (started || listening) return;
 
         if (!SpeechRecognition) {
-
-            updateVoiceStatus(
-                "Voice recognition is not supported in this browser. Please use the manual button."
-            );
-
+            voiceStatus.textContent =
+                "Voice recognition is unavailable in this browser. Please use the manual button.";
             return;
         }
-
-        if (isListening) return;
 
         recognition = new SpeechRecognition();
 
@@ -907,117 +554,75 @@ document.addEventListener("DOMContentLoaded", () => {
         recognition.maxAlternatives = 3;
 
         recognition.onstart = () => {
-
-            isListening = true;
-
+            listening = true;
             voiceButton.textContent = "🎙 LISTENING...";
-
-            updateVoiceStatus(
-                'Say "Blow the candles" when you are ready.'
-            );
+            voiceStatus.textContent =
+                'Say "Blow the candles" when you are ready.';
         };
 
-        recognition.onresult = (event) => {
+        recognition.onresult = event => {
+            const transcript = event.results[0][0].transcript
+                .toLowerCase()
+                .replace(/[.,!?]/g, "")
+                .trim();
 
-            const results = event.results;
-
-            for (let i = 0; i < results.length; i++) {
-
-                const transcript = results[i][0].transcript
-                    .toLowerCase()
-                    .replace(/[.,!?]/g, "")
-                    .trim();
-
-                console.log("Recognized speech:", transcript);
-
-                if (
-                    transcript.includes("blow the candles") ||
-                    transcript.includes("blow out the candles")
-                ) {
-
-                    blowCandles();
-                    return;
-                }
+            if (
+                transcript.includes("blow the candles") ||
+                transcript.includes("blow out the candles")
+            ) {
+                blowCandles();
+            } else {
+                voiceStatus.textContent =
+                    'Command not recognized. Please say "Blow the candles".';
             }
-
-            updateVoiceStatus(
-                'Command not recognized. Try saying "Blow the candles".'
-            );
         };
 
-        recognition.onerror = (event) => {
-
-            isListening = false;
-
+        recognition.onerror = event => {
+            listening = false;
             voiceButton.textContent = "🎙 TRY VOICE AGAIN";
 
             if (event.error === "not-allowed") {
-
-                updateVoiceStatus(
-                    "Microphone permission denied. Please allow microphone access in your browser settings."
-                );
-
+                voiceStatus.textContent =
+                    "Microphone permission was denied. Please allow microphone access.";
             } else if (event.error === "no-speech") {
-
-                updateVoiceStatus(
-                    "No speech detected. Try again or use the manual button."
-                );
-
+                voiceStatus.textContent =
+                    "No speech detected. Please try again.";
             } else {
-
-                updateVoiceStatus(
-                    "Voice recognition encountered a problem. The manual button is still available."
-                );
+                voiceStatus.textContent =
+                    "Voice recognition had a problem. The manual button is still available.";
             }
         };
 
         recognition.onend = () => {
+            listening = false;
 
-            isListening = false;
-
-            if (!celebrationStarted) {
+            if (!started) {
                 voiceButton.textContent = "🎙 TRY VOICE AGAIN";
             }
         };
 
         try {
-
             recognition.start();
-
         } catch (error) {
-
-            isListening = false;
-
-            voiceButton.textContent = "🎙 TRY VOICE AGAIN";
-
-            updateVoiceStatus(
-                "Unable to start the microphone. Please try again."
-            );
-
-            console.error("Speech recognition error:", error);
+            listening = false;
+            voiceStatus.textContent =
+                "Unable to start the microphone. Please try again.";
+            console.error(error);
         }
     }
 
-    voiceButton.addEventListener(
-        "click",
-        startVoiceRecognition
-    );
+    voiceButton.addEventListener("click", startVoiceRecognition);
 
-    // =====================================
-    // CLEANUP
-    // =====================================
+    /* =====================================
+       CLEANUP
+    ===================================== */
 
     window.addEventListener("pagehide", () => {
-
         stopVoiceRecognition();
 
-        if (windAnimation) {
-            cancelAnimationFrame(windAnimation);
-        }
+        if (windFrame) cancelAnimationFrame(windFrame);
+        if (particleFrame) cancelAnimationFrame(particleFrame);
     });
 
-    console.log(
-        "Birthday cake experience initialized successfully."
-    );
-
+    console.log("Premium birthday cake experience ready.");
 });
