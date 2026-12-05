@@ -386,3 +386,79 @@ body.celebrating .message-heart {
         animation-delay: 0ms !important;
     }
 }
+
+/* =========================================
+   PHASE 03 — CAKE NAVIGATION
+========================================= */
+
+.cake-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    margin-top: 30px;
+    padding: 13px 27px;
+
+    color: #ffe3ed;
+    text-decoration: none;
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+
+    border: 1px solid rgba(233, 193, 138, 0.55);
+    border-radius: 40px;
+
+    background: rgba(233, 193, 138, 0.06);
+    box-shadow: 0 0 20px rgba(233, 193, 138, 0.08);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        background 0.4s ease,
+        box-shadow 0.4s ease,
+        transform 0.4s ease;
+}
+
+body.celebrating .cake-link {
+    animation: cakeLinkReveal 1.4s 6.2s ease forwards;
+}
+
+.cake-link:hover {
+    background: rgba(233, 193, 138, 0.15);
+    box-shadow: 0 0 30px rgba(233, 193, 138, 0.2);
+    transform: translateY(-3px);
+}
+
+.cake-link-arrow {
+    font-size: 17px;
+    color: #e9c18a;
+    animation: arrowFloat 1.5s ease-in-out infinite;
+}
+
+@keyframes cakeLinkReveal {
+    from {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+}
+
+@keyframes arrowFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
+}
