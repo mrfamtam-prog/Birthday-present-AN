@@ -1,17 +1,39 @@
 
-const entrance = document.getElementById("entrance");
+/* =========================================
+   BIRTHDAY SURPRISE
+   PHASE 01 + PHASE 02
+   VOICE + CINEMATIC PARTICLES
+========================================= */
+
 const canvas = document.getElementById("particleCanvas");
 const ctx = canvas.getContext("2d");
-const spotlight = document.getElementById("spotlight");
-const voiceStatus = document.getElementById("voiceStatus");
 
-let particles = [];
-let activated = false;
-let celebrating = false;
-let recognition = null;
+const birthdayMessage = document.getElementById("birthdayMessage");
+const liveStatus = document.getElementById("liveStatus");
 
 let width = window.innerWidth;
 let height = window.innerHeight;
+let particles = [];
+let celebrating = false;
+let activated = false;
+let recognition = null;
+let restartTimer = null;
+
+const PARTICLE_COUNT = 1200;
+
+const COLORS = [
+    "#f2b9cc",
+    "#ffe3ed",
+    "#e9c18a",
+    "#f7d9b5",
+    "#ffffff",
+    "#d989ad",
+    "#c77a9c"
+];
+
+/* =========================================
+   CANVAS SETUP
+========================================= */
 
 function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -22,8 +44,8 @@ function resizeCanvas() {
     canvas.width = width * dpr;
     canvas.height = height * dpr;
 
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
@@ -31,90 +53,232 @@ function resizeCanvas() {
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-// Create magical particles
-function createParticles() {
-    particles = [];
+/* =========================================
+   PARTICLE CLASS
+========================================= */
 
-    const total = Math.min(
-        Math.floor((width * height) / 850),
-        1200
-    );
+class Particle {
+    constructor(x, y, angle, speed, delay = 0) {
+        this.x = x;
+        this.y = y;
 
-    for (let i = 0; i < total; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 5 + 1;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
 
-        particles.push({
-            x: width / 2,
-            y: height / 2,
+        this.size = Math.random() * 2.8 + 0.6;
+        this.color = COLORS[
+            Math.floor(Math.random() * COLORS.length)
+        ];
 
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
+        this.life = 0;
+        this.maxLife = Math.random() * 110 + 100;
 
-            size: Math.random() * 2.5 + 0.5,
-            alpha: Math.random() * 0.8 + 0.2,
+        this.gravity = Math.random() * 0.012 + 0.004;
+        this.friction = 0.986;
 
-            life: 1,
-            decay: Math.random() * 0.008 + 0.003,
+        this.alpha = 1;
+        this.delay = delay;
 
-            color: Math.random() > 0.5
-                ? "233, 169, 188"
-                : "214, 173, 112"
-        });
+        this.twinkle = Math.random() * 0.08;
+        this.phase = Math.random() * Math.PI * 2;
     }
-}
 
-// Draw and animate particles
-function animateParticles() {
-    ctx.clearRect(0, 0, width, height);
+    update() {
+        if (this.delay > 0) {
+            this.delay--;
+            return;
+        }
 
-    particles.forEach(particle => {
-        particle.x += particle.vx;
-        particle.y += particle.vy;
+        this.life++;
 
-        particle.vx *= 0.995;
-        particle.vy *= 0.995;
+        this.vx *= this.friction;
+        this.vy *= this.friction;
 
-        particle.life -= particle.decay;
+        this.vy += this.gravity;
 
-        if (particle.life <= 0) return;
+        this.x += this.vx;
+        this.y += this.vy;
+
+        this.alpha = Math.max(
+            0,
+            1 - this.life / this.maxLife
+        );
+    }
+
+    draw() {
+        if (this.delay > 0 || this.alpha <= 0) return;
+
+        const pulse =
+            0.75 +
+            Math.sin(this.life * this.twinkle + this.phase) * 0.25;
+
+        ctx.save();
+
+        ctx.globalAlpha = this.alpha * pulse;
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = this.color;
 
         ctx.beginPath();
 
         ctx.arc(
-            particle.x,
-            particle.y,
-            particle.size,
+            this.x,
+            this.y,
+            this.size,
             0,
             Math.PI * 2
         );
 
-        ctx.fillStyle =
-            `rgba(${particle.color}, ${particle.alpha * particle.life})`;
-
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = `rgb(${particle.color})`;
-
         ctx.fill();
-        ctx.shadowBlur = 0;
-    });
 
-    particles = particles.filter(p => p.life > 0);
+        ctx.restore();
+    }
+
+    isDead() {
+        return this.life >= this.maxLife;
+    }
+}
+
+/* =========================================
+   CREATE PARTICLE BURST
+========================================= */
+
+function createParticleBurst(x, y, amount, radius = 1) {
+    for (let i = 0; i < amount; i++) {
+        const angle =
+            (Math.PI * 2 * i) / amount +
+            (Math.random() - 0.5) * 0.3;
+
+        const speed =
+            (Math.random() * 5 + 1.5) * radius;
+
+        const delay = Math.random() * 18;
+
+        particles.push(
+            new Particle(x, y, angle, speed, delay)
+        );
+    }
+}
+
+/* =========================================
+   CINEMATIC PARTICLE EXPLOSION
+========================================= */
+
+function startParticleCelebration() {
+    const centerX = width / 2;
+    const centerY = height / 2;
+
+    // Main explosion
+    createParticleBurst(
+        centerX,
+        centerY,
+        260,
+        1.8
+    );
+
+    // Surrounding golden explosions
+    setTimeout(() => {
+        createParticleBurst(
+            centerX - width * 0.22,
+            centerY + 20,
+            130,
+            1.2
+        );
+
+        createParticleBurst(
+            centerX + width * 0.22,
+            centerY - 20,
+            130,
+            1.2
+        );
+    }, 350);
+
+    // Upper magical particle burst
+    setTimeout(() => {
+        createParticleBurst(
+            centerX,
+            centerY - height * 0.22,
+            180,
+            1.5
+        );
+    }, 700);
+
+    // Final golden sparkle
+    setTimeout(() => {
+        createParticleBurst(
+            centerX,
+            centerY,
+            300,
+            1.1
+        );
+    }, 1200);
+}
+
+/* =========================================
+   AMBIENT PARTICLES
+========================================= */
+
+function createAmbientParticles() {
+    if (celebrating && Math.random() < 0.22) {
+        const x = Math.random() * width;
+        const y = height + 5;
+
+        const particle = new Particle(
+            x,
+            y,
+            -Math.PI / 2 + (Math.random() - 0.5),
+            Math.random() * 1.2 + 0.3
+        );
+
+        particle.maxLife = 180;
+        particle.size = Math.random() * 2 + 0.5;
+
+        particles.push(particle);
+    }
+}
+
+/* =========================================
+   ANIMATION LOOP
+========================================= */
+
+function animateParticles() {
+    ctx.clearRect(0, 0, width, height);
+
+    createAmbientParticles();
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+
+        particle.update();
+        particle.draw();
+
+        if (particle.isDead()) {
+            particles.splice(i, 1);
+        }
+    }
 
     requestAnimationFrame(animateParticles);
 }
 
 animateParticles();
 
-// Start birthday celebration
+/* =========================================
+   CELEBRATION TRIGGER
+========================================= */
+
 function startCelebration() {
     if (celebrating) return;
 
     celebrating = true;
 
-    if (recognition) {
-        recognition.onend = null;
+    document.body.classList.add("celebrating");
 
+    liveStatus.textContent =
+        "Happy Birthday! The celebration has started.";
+
+    removeFallbackButton();
+
+    if (recognition) {
         try {
             recognition.stop();
         } catch (error) {
@@ -122,100 +286,167 @@ function startCelebration() {
         }
     }
 
-    voiceStatus.textContent = "Birthday celebration started";
+    if (restartTimer) {
+        clearTimeout(restartTimer);
+    }
 
-    createParticles();
+    startParticleCelebration();
+}
 
-    entrance.classList.add("celebrating");
+/* =========================================
+   FALLBACK BUTTON
+========================================= */
 
-    if (navigator.vibrate) {
-        navigator.vibrate([80, 50, 120]);
+let fallbackButton = null;
+
+function showFallbackButton(message) {
+    if (celebrating) return;
+
+    if (fallbackButton) return;
+
+    fallbackButton = document.createElement("button");
+
+    fallbackButton.textContent = "START CELEBRATION";
+
+    Object.assign(fallbackButton.style, {
+        position: "fixed",
+        bottom: "35px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: "100",
+        padding: "14px 25px",
+        border: "1px solid rgba(233,193,138,0.8)",
+        borderRadius: "40px",
+        background: "rgba(35,15,29,0.9)",
+        color: "#ffe3ed",
+        fontFamily: "DM Sans, sans-serif",
+        fontSize: "11px",
+        letterSpacing: "2px",
+        cursor: "pointer",
+        boxShadow: "0 0 25px rgba(233,193,138,0.12)",
+        backdropFilter: "blur(12px)"
+    });
+
+    fallbackButton.addEventListener(
+        "click",
+        startCelebration
+    );
+
+    document.body.appendChild(fallbackButton);
+
+    liveStatus.textContent = message;
+}
+
+function removeFallbackButton() {
+    if (fallbackButton) {
+        fallbackButton.remove();
+        fallbackButton = null;
     }
 }
 
-// Speech recognition
+/* =========================================
+   VOICE RECOGNITION
+========================================= */
+
 function setupVoiceRecognition() {
     const SpeechRecognition =
         window.SpeechRecognition ||
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        voiceStatus.textContent =
-            "Speech recognition is unavailable. Press Enter to begin.";
+        showFallbackButton(
+            "Voice recognition is not supported in this browser."
+        );
 
-        return false;
+        return;
     }
 
     recognition = new SpeechRecognition();
 
     recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.interimResults = false;
     recognition.maxAlternatives = 3;
 
-    recognition.onresult = (event) => {
-        let transcript = "";
-
+    recognition.onresult = function (event) {
         for (
             let i = event.resultIndex;
             i < event.results.length;
             i++
         ) {
-            transcript += event.results[i][0].transcript + " ";
+            if (!event.results[i].isFinal) continue;
+
+            const transcript = event.results[i][0]
+                .transcript
+                .toLowerCase()
+                .replace(/[.,!?]/g, " ")
+                .trim();
+
+            console.log("Voice detected:", transcript);
+
+            if (
+                /\bhappy birthday\b/.test(transcript)
+            ) {
+                startCelebration();
+                return;
+            }
         }
+    };
 
-        const command = transcript.toLowerCase().trim();
-
-        voiceStatus.textContent = "Heard: " + command;
+    recognition.onerror = function (event) {
+        console.warn(
+            "Speech recognition error:",
+            event.error
+        );
 
         if (
-            /\bhappy\s+birthday\b/.test(command)
+            event.error === "not-allowed" ||
+            event.error === "service-not-allowed" ||
+            event.error === "audio-capture" ||
+            event.error === "network"
         ) {
-            startCelebration();
+            showFallbackButton(
+                "Voice recognition is unavailable. Use the button to continue."
+            );
         }
     };
 
-    recognition.onerror = (event) => {
-        voiceStatus.textContent =
-            "Voice recognition error: " + event.error;
+    recognition.onend = function () {
+        if (!activated || celebrating) return;
+
+        restartTimer = setTimeout(() => {
+            try {
+                recognition.start();
+            } catch (error) {
+                console.log(
+                    "Recognition restart skipped:",
+                    error.message
+                );
+            }
+        }, 700);
     };
 
-    recognition.onend = () => {
-        if (activated && !celebrating) {
-            setTimeout(() => {
-                if (activated && !celebrating) {
-                    try {
-                        recognition.start();
-                    } catch (error) {
-                        // Avoid duplicate start attempts.
-                    }
-                }
-            }, 500);
-        }
-    };
+    try {
+        recognition.start();
+    } catch (error) {
+        console.warn("Microphone could not start:", error);
 
-    return true;
+        showFallbackButton(
+            "Microphone unavailable. Use the button to continue."
+        );
+    }
 }
 
-// First interaction activates microphone permission
+/* =========================================
+   FIRST USER INTERACTION
+========================================= */
+
 function activateExperience() {
     if (activated || celebrating) return;
 
     activated = true;
 
-    const supported = setupVoiceRecognition();
-
-    if (!supported) return;
-
-    voiceStatus.textContent =
-        "Microphone activated. Say Happy Birthday.";
-
-    try {
-        recognition.start();
-    } catch (error) {
-        voiceStatus.textContent =
-            "Unable to start microphone. Please try again.";
-    }
+    setupVoiceRecognition();
 }
 
 document.addEventListener(
@@ -224,21 +455,17 @@ document.addEventListener(
     { once: true }
 );
 
-// Keyboard fallback
-document.addEventListener("keydown", (event) => {
-    if (
-        !activated &&
-        (event.key === "Enter" || event.key === " ")
-    ) {
-        activateExperience();
-        return;
-    }
+/* =========================================
+   KEYBOARD BACKUP
+========================================= */
 
+document.addEventListener("keydown", function (event) {
     if (
-        activated &&
         !celebrating &&
         event.key === "Enter"
     ) {
         startCelebration();
     }
 });
+
+console.log("Birthday Surprise Experience Ready.");
