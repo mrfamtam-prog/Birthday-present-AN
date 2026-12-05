@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#100812">
+    <meta name="description" content="A special birthday cake celebration.">
+
+    <title>A Birthday Cake for You</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="CSS/cake.css">
+
+    <script src="JavaScript/cake.js" defer></script>
+</head>
+
+<body class="cake-page">
+
+    <!-- BACKGROUND PARTICLES -->
+    <canvas id="cakeParticles"></canvas>
+
+    <!-- BACK HOME -->
+    <a href="index.html" class="back-home">
+        <span class="back-arrow">←</span>
+        <span>BACK TO HOME</span>
+    </a>
+
+    <!-- MAIN CELEBRATION -->
+    <main class="cake-container">
+
+        <header class="cake-heading">
+            <p class="cake-eyebrow">MADE WITH LOVE</p>
+
+            <h1>A Little Birthday Magic</h1>
+
+            <p class="cake-intro">
+                Something special is waiting for you...
+            </p>
+        </header>
+
+        <!-- CAKE AND PANDA SCENE -->
+        <section class="celebration-scene">
+
+            <!-- PANDA CHARACTER -->
+            <div class="panda-area" id="pandaArea">
+
+                <div class="panda-sparkle sparkle-one">✦</div>
+                <div class="panda-sparkle sparkle-two">✧</div>
+
+                <div class="panda" id="panda">
+
+                    <div class="panda-ear panda-ear-left"></div>
+                    <div class="panda-ear panda-ear-right"></div>
+
+                    <div class="panda-head">
+
+                        <div class="panda-eye panda-eye-left"></div>
+                        <div class="panda-eye panda-eye-right"></div>
+
+                        <div class="panda-face-patch patch-left"></div>
+                        <div class="panda-face-patch patch-right"></div>
+
+                        <div class="panda-eye-dot eye-dot-left"></div>
+                        <div class="panda-eye-dot eye-dot-right"></div>
+
+                        <div class="panda-nose"></div>
+
+                        <div class="panda-mouth"></div>
+
+                        <div class="panda-blush blush-left"></div>
+                        <div class="panda-blush blush-right"></div>
+
+                    </div>
+
+                    <div class="panda-body"></div>
+
+                    <div class="panda-arm panda-arm-left"></div>
+                    <div class="panda-arm panda-arm-right"></div>
+
+                    <div class="panda-foot panda-foot-left"></div>
+                    <div class="panda-foot panda-foot-right"></div>
+
+                </div>
+
+                <div class="panda-caption" id="pandaCaption">
+                    I made this just for you!
+                </div>
+
+            </div>
+
+            <!-- BIRTHDAY CAKE -->
+            <div class="cake-area">
+
+                <div class="cake-glow"></div>
+
+                <div class="candles" id="candles">
+
+                    <div class="candle">
+                        <div class="flame"></div>
+                        <div class="wick"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+
+                    <div class="candle">
+                        <div class="flame"></div>
+                        <div class="wick"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+
+                    <div class="candle">
+                        <div class="flame"></div>
+                        <div class="wick"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+
+                    <div class="candle">
+                        <div class="flame"></div>
+                        <div class="wick"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+
+                    <div class="candle">
+                        <div class="flame"></div>
+                        <div class="wick"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+
+                </div>
+
+                <div class="cake">
+
+                    <div class="cake-top">
+                        <div class="cake-frosting"></div>
+                    </div>
+
+                    <div class="cake-middle">
+                        <div class="cake-decoration">
+                            <span>♡</span>
+                            <span>✦</span>
+                            <span>♡</span>
+                        </div>
+                    </div>
+
+                    <div class="cake-bottom">
+                        <div class="cake-drips"></div>
+                    </div>
+
+                    <div class="cake-plate"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- INSTRUCTION -->
+        <section class="blow-section" id="blowSection">
+
+            <p class="blow-instruction" id="blowInstruction">
+                Make a wish and blow out the candles!
+            </p>
+
+            <button
+                type="button"
+                class="blow-button"
+                id="blowCandles"
+            >
+                <span>✧</span>
+                BLOW THE CANDLES
+                <span>✧</span>
+            </button>
+
+            <p class="voice-hint">
+                You can also say "Blow the candles"
+            </p>
+
+        </section>
+
+        <!-- BIRTHDAY MESSAGE AFTER BLOWING -->
+        <section
+            class="after-wish"
+            id="afterWish"
+            aria-live="polite"
+        >
+
+            <div class="wish-sparkle">✦</div>
+
+            <p class="wish-eyebrow">
+                A WISH JUST FOR YOU
+            </p>
+
+            <h2>May All Your Wishes Come True</h2>
+
+            <p>
+                May happiness always find its way to you.
+                You deserve every beautiful thing life has to offer.
+            </p>
+
+            <div class="wish-heart">♡</div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
