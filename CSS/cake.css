@@ -3,6 +3,7 @@
    BIRTHDAY SURPRISE
    PHASE 03 — CAKE & PANDA
    BLUSH PINK / CHAMPAGNE GOLD
+   COMPLETE REFINED VERSION
 ========================================= */
 
 :root {
@@ -12,7 +13,15 @@
     --cake-gold: #e9c18a;
     --cake-white: #fff5f8;
     --cake-plum: #321b30;
+
+    --cake-border: rgba(233, 193, 138, 0.3);
+    --cake-muted: rgba(255, 227, 237, 0.65);
+    --cake-glow: rgba(242, 185, 204, 0.2);
 }
+
+/* =========================================
+   GLOBAL
+========================================= */
 
 * {
     margin: 0;
@@ -22,6 +31,7 @@
 
 html {
     min-height: 100%;
+    scroll-behavior: smooth;
 }
 
 body.cake-page {
@@ -58,7 +68,9 @@ body.cake-page {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: -1;
+
+    /* Above the background, behind the cake scene */
+    z-index: 0;
 }
 
 /* =========================================
@@ -81,7 +93,9 @@ body.cake-page {
     font-weight: 500;
     letter-spacing: 2px;
 
-    transition: color 0.3s ease;
+    transition:
+        color 0.3s ease,
+        transform 0.3s ease;
 }
 
 .back-home:hover {
@@ -95,6 +109,12 @@ body.cake-page {
 
 .back-home:hover .back-arrow {
     transform: translateX(-5px);
+}
+
+.back-home:focus-visible {
+    outline: 1px solid var(--cake-gold);
+    outline-offset: 7px;
+    border-radius: 4px;
 }
 
 /* =========================================
@@ -146,11 +166,12 @@ body.cake-page {
 }
 
 .cake-intro {
-    color: rgba(255, 227, 237, 0.65);
+    color: var(--cake-muted);
     font-size: 12px;
     font-weight: 300;
     letter-spacing: 1px;
     margin-top: 12px;
+    line-height: 1.7;
 }
 
 /* =========================================
@@ -418,6 +439,7 @@ body.cake-page {
     text-shadow: 0 0 15px var(--cake-gold);
 
     animation: sparkleFloat 2s ease-in-out infinite;
+    pointer-events: none;
 }
 
 .sparkle-one {
@@ -442,6 +464,13 @@ body.cake-page {
     font-style: italic;
 
     text-align: center;
+    transition: color 0.4s ease;
+}
+
+/* PANDA HAPPY STATE */
+
+.panda-head.panda-happy {
+    animation: pandaHappy 0.65s ease-in-out 2;
 }
 
 /* =========================================
@@ -477,6 +506,7 @@ body.cake-page {
     );
 
     filter: blur(20px);
+    pointer-events: none;
 }
 
 /* CAKE */
@@ -550,6 +580,7 @@ body.cake-page {
     border: 2px solid #d28ba6;
 
     z-index: 3;
+
     box-shadow:
         inset 0 -10px 15px rgba(133, 48, 83, 0.13),
         0 5px 10px rgba(0, 0, 0, 0.15);
@@ -767,6 +798,7 @@ body.cake-page {
 
     margin-top: 25px;
     text-align: center;
+    width: 100%;
 }
 
 .blow-instruction {
@@ -774,7 +806,10 @@ body.cake-page {
     font-family: "Cormorant Garamond", serif;
     font-size: clamp(21px, 3vw, 28px);
     margin-bottom: 23px;
+    line-height: 1.4;
 }
+
+/* MANUAL BLOW BUTTON */
 
 .blow-button {
     display: inline-flex;
@@ -783,6 +818,7 @@ body.cake-page {
     gap: 15px;
 
     min-width: 225px;
+    min-height: 48px;
     padding: 15px 25px;
 
     border: 1px solid rgba(233, 193, 138, 0.8);
@@ -808,7 +844,8 @@ body.cake-page {
     transition:
         transform 0.35s ease,
         box-shadow 0.35s ease,
-        background 0.35s ease;
+        background 0.35s ease,
+        opacity 0.35s ease;
 }
 
 .blow-button:hover {
@@ -816,9 +853,92 @@ body.cake-page {
     box-shadow: 0 0 35px rgba(242, 185, 204, 0.35);
 }
 
+.blow-button:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.blow-button:focus-visible,
+.voice-blow-button:focus-visible {
+    outline: 2px solid var(--cake-gold);
+    outline-offset: 5px;
+}
+
 .blow-button span {
     color: var(--cake-gold);
     font-size: 15px;
+}
+
+/* =========================================
+   VOICE COMMAND BUTTON
+   Created dynamically by cake.js
+========================================= */
+
+.voice-blow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 225px;
+    min-height: 46px;
+    padding: 13px 24px;
+    margin-top: 13px;
+
+    border: 1px solid rgba(242, 185, 204, 0.45);
+    border-radius: 40px;
+
+    background: rgba(242, 185, 204, 0.07);
+
+    color: var(--cake-light);
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.7px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.voice-blow-button:hover {
+    background: rgba(242, 185, 204, 0.15);
+    border-color: var(--cake-gold);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px rgba(242, 185, 204, 0.12);
+}
+
+.voice-blow-button:active {
+    transform: scale(0.98);
+}
+
+.voice-blow-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* VOICE STATUS MESSAGE */
+
+.voice-status {
+    min-height: 16px;
+    margin-top: 12px;
+
+    color: var(--cake-gold);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.7px;
+    line-height: 1.6;
+
+    text-align: center;
+    opacity: 0.85;
+
+    transition: opacity 0.3s ease;
 }
 
 .voice-hint {
@@ -826,6 +946,7 @@ body.cake-page {
     font-size: 10px;
     letter-spacing: 1px;
     margin-top: 15px;
+    line-height: 1.7;
 }
 
 /* =========================================
@@ -885,6 +1006,7 @@ body.cake-page {
     font-size: clamp(29px, 5vw, 42px);
     font-weight: 400;
     margin-bottom: 13px;
+    line-height: 1.2;
 }
 
 .after-wish > p:last-of-type {
@@ -921,6 +1043,12 @@ body.blown .blow-instruction {
 }
 
 body.blown .blow-button {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: default;
+}
+
+body.blown .voice-blow-button {
     opacity: 0.5;
     pointer-events: none;
     cursor: default;
@@ -985,6 +1113,20 @@ body.blown .voice-hint {
 
     75% {
         transform: translateY(-3px) scale(1);
+    }
+}
+
+@keyframes pandaHappy {
+    0%, 100% {
+        transform: rotate(0) translateY(0);
+    }
+
+    25% {
+        transform: rotate(-4deg) translateY(-3px);
+    }
+
+    75% {
+        transform: rotate(4deg) translateY(-3px);
     }
 }
 
@@ -1076,10 +1218,21 @@ body.blown .voice-hint {
     }
 }
 
+/* SMALL PHONES */
+
 @media (max-width: 390px) {
+
+    .cake-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
 
     .cake-heading h1 {
         font-size: 36px;
+    }
+
+    .cake-intro {
+        font-size: 11px;
     }
 
     .cake-area {
@@ -1092,9 +1245,14 @@ body.blown .voice-hint {
         margin-bottom: -30px;
     }
 
-    .blow-button {
+    .blow-button,
+    .voice-blow-button {
         min-width: 205px;
         padding: 14px 18px;
+    }
+
+    .after-wish {
+        padding: 25px 18px;
     }
 }
 
@@ -1103,11 +1261,13 @@ body.blown .voice-hint {
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
