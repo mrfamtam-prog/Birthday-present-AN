@@ -2,8 +2,8 @@
 /* =========================================
    BIRTHDAY SURPRISE
    PHASE 03 — CAKE & PANDA
+   PREMIUM STRAWBERRY CAKE DESIGN
    BLUSH PINK / CHAMPAGNE GOLD
-   COMPLETE REFINED VERSION
 ========================================= */
 
 :root {
@@ -13,10 +13,8 @@
     --cake-gold: #e9c18a;
     --cake-white: #fff5f8;
     --cake-plum: #321b30;
-
     --cake-border: rgba(233, 193, 138, 0.3);
     --cake-muted: rgba(255, 227, 237, 0.65);
-    --cake-glow: rgba(242, 185, 204, 0.2);
 }
 
 /* =========================================
@@ -43,14 +41,19 @@ body.cake-page {
 
     background:
         radial-gradient(
-            ellipse at 50% 42%,
-            rgba(130, 57, 100, 0.22),
-            transparent 55%
+            ellipse at 50% 43%,
+            rgba(142, 65, 108, 0.25),
+            transparent 53%
         ),
         radial-gradient(
-            ellipse at 10% 85%,
-            rgba(112, 49, 83, 0.12),
-            transparent 45%
+            ellipse at 12% 85%,
+            rgba(112, 49, 83, 0.15),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 90% 10%,
+            rgba(105, 55, 83, 0.12),
+            transparent 38%
         ),
         var(--cake-bg);
 
@@ -59,7 +62,7 @@ body.cake-page {
 }
 
 /* =========================================
-   BACKGROUND PARTICLES
+   PARTICLE CANVAS
 ========================================= */
 
 #cakeParticles {
@@ -68,13 +71,11 @@ body.cake-page {
     width: 100%;
     height: 100%;
     pointer-events: none;
-
-    /* Above the background, behind the cake scene */
-    z-index: 0;
+    z-index: 4;
 }
 
 /* =========================================
-   BACK HOME BUTTON
+   BACK HOME
 ========================================= */
 
 .back-home {
@@ -93,9 +94,7 @@ body.cake-page {
     font-weight: 500;
     letter-spacing: 2px;
 
-    transition:
-        color 0.3s ease,
-        transform 0.3s ease;
+    transition: color 0.3s ease, transform 0.3s ease;
 }
 
 .back-home:hover {
@@ -140,9 +139,9 @@ body.cake-page {
 ========================================= */
 
 .cake-heading {
-    text-align: center;
     width: 100%;
     margin-bottom: 35px;
+    text-align: center;
 
     animation: headingAppear 1.5s ease both;
 }
@@ -213,7 +212,6 @@ body.cake-page {
     height: 235px;
 
     position: relative;
-
     animation: pandaIdle 3.5s ease-in-out infinite;
     transform-origin: center bottom;
 }
@@ -233,7 +231,10 @@ body.cake-page {
     border-radius: 48% 48% 45% 45%;
 
     z-index: 4;
-    box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+
+    box-shadow:
+        inset -7px -7px 12px rgba(70, 45, 55, 0.07),
+        0 7px 15px rgba(0, 0, 0, 0.2);
 }
 
 /* EARS */
@@ -242,7 +243,6 @@ body.cake-page {
     position: absolute;
     width: 49px;
     height: 53px;
-
     top: 2px;
 
     background: #29222c;
@@ -267,12 +267,10 @@ body.cake-page {
     position: absolute;
     width: 39px;
     height: 49px;
-
     top: 42px;
 
     background: #302530;
     border-radius: 50%;
-
     z-index: 5;
 }
 
@@ -292,7 +290,6 @@ body.cake-page {
     position: absolute;
     width: 9px;
     height: 11px;
-
     top: 60px;
 
     background: #fff;
@@ -321,7 +318,6 @@ body.cake-page {
 
     background: #302530;
     border-radius: 50%;
-
     z-index: 7;
 }
 
@@ -336,7 +332,6 @@ body.cake-page {
 
     border-bottom: 2px solid #302530;
     border-radius: 50%;
-
     z-index: 7;
 }
 
@@ -346,13 +341,11 @@ body.cake-page {
     position: absolute;
     width: 18px;
     height: 10px;
-
     top: 88px;
 
     background: rgba(242, 150, 181, 0.65);
     filter: blur(4px);
     border-radius: 50%;
-
     z-index: 6;
 }
 
@@ -387,13 +380,11 @@ body.cake-page {
     position: absolute;
     width: 37px;
     height: 75px;
-
     top: 142px;
 
     background: #302530;
     border: 2px solid #201923;
     border-radius: 40px;
-
     z-index: 3;
 }
 
@@ -413,12 +404,10 @@ body.cake-page {
     position: absolute;
     width: 48px;
     height: 28px;
-
     bottom: -5px;
 
     background: #302530;
     border-radius: 50%;
-
     z-index: 4;
 }
 
@@ -462,12 +451,12 @@ body.cake-page {
     font-family: "Cormorant Garamond", serif;
     font-size: 19px;
     font-style: italic;
-
     text-align: center;
+
     transition: color 0.4s ease;
 }
 
-/* PANDA HAPPY STATE */
+/* PANDA HAPPY */
 
 .panda-head.panda-happy {
     animation: pandaHappy 0.65s ease-in-out 2;
@@ -479,7 +468,7 @@ body.cake-page {
 
 .cake-area {
     width: 390px;
-    height: 320px;
+    height: 340px;
 
     position: relative;
 
@@ -490,26 +479,167 @@ body.cake-page {
     flex-shrink: 0;
 }
 
+/* WARM LIGHT */
+
 .cake-glow {
     position: absolute;
-    width: 350px;
-    height: 280px;
+    width: 380px;
+    height: 300px;
 
+    left: 50%;
+    bottom: 5px;
+    transform: translateX(-50%);
+
+    background:
+        radial-gradient(
+            ellipse,
+            rgba(255, 192, 216, 0.24),
+            rgba(181, 91, 135, 0.08) 45%,
+            transparent 72%
+        );
+
+    filter: blur(24px);
+    pointer-events: none;
+}
+
+/* DECORATIVE SPARKLES */
+
+.cake-decoration-sparkle {
+    position: absolute;
+    color: var(--cake-gold);
+    text-shadow: 0 0 14px rgba(233, 193, 138, 0.8);
+    pointer-events: none;
+    animation: sparkleFloat 2.7s ease-in-out infinite;
+}
+
+.cake-sparkle-one {
+    top: 65px;
+    left: 30px;
+    font-size: 23px;
+}
+
+.cake-sparkle-two {
+    top: 125px;
+    right: 18px;
+    font-size: 18px;
+    animation-delay: 0.7s;
+}
+
+.cake-sparkle-three {
+    top: 35px;
+    right: 65px;
+    font-size: 13px;
+    animation-delay: 1.2s;
+}
+
+/* =========================================
+   CAKE STAND
+========================================= */
+
+.cake-stand {
+    position: absolute;
+    width: 360px;
+    height: 90px;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* STAND TOP */
+
+.cake-stand-top {
+    position: absolute;
+    width: 345px;
+    height: 17px;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%);
+
+    background: linear-gradient(
+        180deg,
+        #fff0d4,
+        #d9a85f 48%,
+        #9b653b 100%
+    );
+
+    border: 1px solid rgba(255, 224, 172, 0.8);
+    border-radius: 50%;
+
+    box-shadow:
+        0 3px 7px rgba(0, 0, 0, 0.25),
+        0 0 12px rgba(233, 193, 138, 0.15);
+}
+
+/* STAND STEM */
+
+.cake-stand-stem {
+    position: absolute;
+    width: 54px;
+    height: 48px;
+    left: 50%;
+    bottom: 5px;
+    transform: translateX(-50%);
+
+    background: linear-gradient(
+        90deg,
+        #99653e,
+        #f1d39d 35%,
+        #c38c4e 70%,
+        #87552f
+    );
+
+    clip-path: polygon(
+        15% 0,
+        85% 0,
+        100% 100%,
+        0 100%
+    );
+
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* STAND BASE */
+
+.cake-stand-base {
+    position: absolute;
+    width: 175px;
+    height: 20px;
     left: 50%;
     bottom: 0;
     transform: translateX(-50%);
 
-    background: radial-gradient(
-        ellipse,
-        rgba(242, 185, 204, 0.22),
-        transparent 70%
+    background: linear-gradient(
+        180deg,
+        #f8dfb4,
+        #c28d51 60%,
+        #80502f
     );
 
-    filter: blur(20px);
-    pointer-events: none;
+    border: 1px solid rgba(255, 225, 177, 0.7);
+    border-radius: 50%;
+
+    box-shadow:
+        0 7px 15px rgba(0, 0, 0, 0.3),
+        0 0 15px rgba(233, 193, 138, 0.1);
 }
 
-/* CAKE */
+.cake-stand-highlight {
+    position: absolute;
+    width: 140px;
+    height: 2px;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+
+    background: rgba(255, 239, 203, 0.65);
+    border-radius: 50%;
+}
+
+/* =========================================
+   CAKE BODY
+========================================= */
 
 .cake {
     position: relative;
@@ -523,70 +653,206 @@ body.cake-page {
     z-index: 4;
 
     animation: cakeAppear 1.6s 0.3s ease both;
+    filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.18));
 }
 
-/* TOP */
+/* =========================================
+   TOP TIER
+========================================= */
 
 .cake-top {
     position: relative;
     width: 240px;
-    height: 42px;
+    height: 48px;
 
     background: linear-gradient(
         180deg,
-        #ffe7ed,
-        #f5c4d5
+        #fff4f5 0%,
+        #ffe5ec 40%,
+        #f4bfd0 100%
     );
 
-    border: 2px solid #e7a9bf;
+    border: 2px solid #e8afc3;
     border-radius: 50%;
 
     z-index: 4;
+
+    box-shadow:
+        inset 0 5px 9px rgba(255, 255, 255, 0.8),
+        inset 0 -5px 9px rgba(173, 91, 126, 0.12),
+        0 4px 7px rgba(91, 37, 61, 0.12);
 }
 
 .cake-frosting {
     position: absolute;
-    inset: 5px 10px;
+    inset: 6px 10px;
 
     background: linear-gradient(
-        90deg,
-        #fff0f4,
-        #f8d3df,
-        #fff0f4
+        100deg,
+        #fff9f4,
+        #ffe4e9 45%,
+        #fff8f2
     );
 
     border-radius: 50%;
+
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.9);
 }
 
-/* MIDDLE LAYER */
+/* TOP CREAM DECORATIONS */
+
+.cake-top-decoration {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+
+    z-index: 3;
+    pointer-events: none;
+}
+
+.cream-rosette {
+    color: #fffaf1;
+    font-size: 20px;
+    line-height: 1;
+
+    text-shadow:
+        0 2px 3px rgba(150, 89, 108, 0.22),
+        0 0 7px rgba(255, 255, 255, 0.7);
+}
+
+.cream-pearl {
+    width: 7px;
+    height: 7px;
+
+    background: radial-gradient(
+        circle at 30% 25%,
+        #fff,
+        #f9d8e1 55%,
+        #dba9bb
+    );
+
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(90, 38, 60, 0.2);
+}
+
+/* STRAWBERRIES */
+
+.cake-fruit {
+    position: absolute;
+    width: 19px;
+    height: 23px;
+
+    background: radial-gradient(
+        circle at 35% 25%,
+        #ffb0b5,
+        #e64c6a 50%,
+        #a92548
+    );
+
+    border-radius: 55% 55% 65% 65%;
+
+    z-index: 5;
+
+    box-shadow:
+        inset -3px -3px 4px rgba(100, 0, 30, 0.18),
+        0 2px 4px rgba(91, 37, 61, 0.2);
+}
+
+.cake-fruit::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 8px;
+    left: 3px;
+    top: -5px;
+
+    background: #759b62;
+
+    clip-path: polygon(
+        50% 0,
+        65% 45%,
+        100% 20%,
+        75% 70%,
+        50% 45%,
+        25% 70%,
+        0 20%,
+        35% 45%
+    );
+}
+
+.cake-fruit-one {
+    left: 42px;
+    top: -7px;
+    transform: rotate(-12deg);
+}
+
+.cake-fruit-two {
+    left: 50%;
+    top: -15px;
+    transform: translateX(-50%) rotate(8deg);
+}
+
+.cake-fruit-three {
+    right: 42px;
+    top: -7px;
+    transform: rotate(12deg);
+}
+
+/* =========================================
+   MIDDLE TIER
+========================================= */
 
 .cake-middle {
     position: relative;
     width: 270px;
     height: 75px;
 
-    margin-top: -13px;
+    margin-top: -14px;
 
     background: linear-gradient(
         90deg,
-        #d889a9,
-        #f2b9cc 25%,
-        #ffd9e5 50%,
-        #f2b9cc 75%,
-        #c9799c
+        #c9799b 0%,
+        #e9a8c0 18%,
+        #ffdce7 48%,
+        #f5bfd1 72%,
+        #c9799b 100%
     );
 
-    border-radius: 12px 12px 20px 20px;
     border: 2px solid #d28ba6;
+    border-radius: 13px 13px 20px 20px;
 
     z-index: 3;
 
     box-shadow:
-        inset 0 -10px 15px rgba(133, 48, 83, 0.13),
+        inset 0 8px 12px rgba(255, 255, 255, 0.2),
+        inset 0 -12px 16px rgba(115, 42, 75, 0.17),
         0 5px 10px rgba(0, 0, 0, 0.15);
 }
 
-/* CAKE DECORATIONS */
+/* SIDE HIGHLIGHT */
+
+.cake-middle-highlight {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 8px;
+    height: 3px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 245, 248, 0.65),
+        transparent
+    );
+
+    border-radius: 50%;
+}
+
+/* MIDDLE DECORATION */
 
 .cake-decoration {
     position: absolute;
@@ -598,10 +864,42 @@ body.cake-page {
 
     color: #fff4df;
     font-size: 21px;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+
+    text-shadow:
+        0 1px 3px rgba(111, 55, 78, 0.3),
+        0 0 8px rgba(255, 255, 255, 0.6);
 }
 
-/* BOTTOM LAYER */
+/* PEARL DETAILS */
+
+.cake-side-pearls {
+    position: absolute;
+    width: 100%;
+    bottom: 9px;
+
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.cake-side-pearls span {
+    width: 5px;
+    height: 5px;
+
+    background: radial-gradient(
+        circle at 30% 25%,
+        #fff,
+        #f6d8a8 65%,
+        #b98b55
+    );
+
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(70, 35, 45, 0.3);
+}
+
+/* =========================================
+   BOTTOM TIER
+========================================= */
 
 .cake-bottom {
     position: relative;
@@ -612,60 +910,94 @@ body.cake-page {
 
     background: linear-gradient(
         90deg,
-        #c87b9c,
-        #f1b4c9 30%,
-        #ffdce7 50%,
-        #f1b4c9 70%,
-        #c87b9c
+        #bd7394 0%,
+        #e5a5bc 18%,
+        #f8cbd9 47%,
+        #e9b0c5 75%,
+        #bd7394 100%
     );
 
-    border-radius: 10px 10px 24px 24px;
     border: 2px solid #c87b9c;
+    border-radius: 10px 10px 24px 24px;
 
     z-index: 2;
 
     box-shadow:
-        inset 0 -12px 15px rgba(107, 38, 72, 0.12),
+        inset 0 8px 12px rgba(255, 255, 255, 0.18),
+        inset 0 -12px 15px rgba(107, 38, 72, 0.16),
         0 12px 20px rgba(0, 0, 0, 0.2);
 }
 
-/* DRIPPING ICING */
+/* ICING DRIPS */
 
 .cake-drips {
     position: absolute;
     width: 100%;
-    height: 18px;
+    height: 22px;
     top: -2px;
 
     background:
         radial-gradient(
             ellipse at 10% 0%,
-            #ffe8ef 0 12px,
+            #fff0f3 0 12px,
             transparent 13px
         ),
         radial-gradient(
             ellipse at 30% 0%,
-            #ffe8ef 0 15px,
+            #fff0f3 0 15px,
             transparent 16px
         ),
         radial-gradient(
             ellipse at 50% 0%,
-            #ffe8ef 0 13px,
+            #fff0f3 0 13px,
             transparent 14px
         ),
         radial-gradient(
             ellipse at 70% 0%,
-            #ffe8ef 0 15px,
+            #fff0f3 0 15px,
             transparent 16px
         ),
         radial-gradient(
             ellipse at 90% 0%,
-            #ffe8ef 0 12px,
+            #fff0f3 0 12px,
             transparent 13px
         );
 }
 
-/* CAKE PLATE */
+/* BOTTOM DECORATIVE BORDER */
+
+.cake-bottom-border {
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    bottom: 10px;
+    height: 3px;
+
+    border-top: 1px solid rgba(255, 239, 221, 0.75);
+    border-bottom: 1px solid rgba(255, 239, 221, 0.4);
+}
+
+/* BOTTOM DECORATIONS */
+
+.cake-bottom-decoration {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: 21px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    color: #fff3e4;
+    font-size: 12px;
+
+    text-shadow: 0 0 7px rgba(255, 255, 255, 0.6);
+}
+
+/* =========================================
+   CAKE PLATE
+========================================= */
 
 .cake-plate {
     position: absolute;
@@ -676,16 +1008,19 @@ body.cake-page {
 
     background: linear-gradient(
         180deg,
-        #f8d9e4,
-        #b97b96
+        #fff1e0 0%,
+        #f1d3bd 35%,
+        #c18c9d 100%
     );
 
     border-radius: 50%;
-    border: 2px solid rgba(255, 227, 237, 0.6);
+    border: 2px solid rgba(255, 227, 237, 0.7);
 
     z-index: 1;
 
-    box-shadow: 0 7px 15px rgba(0, 0, 0, 0.25);
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.25),
+        inset 0 2px 3px rgba(255, 255, 255, 0.8);
 }
 
 /* =========================================
@@ -730,8 +1065,12 @@ body.cake-page {
         #eaa8c0 5px 10px
     );
 
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 4px 4px 2px 2px;
-    box-shadow: 0 0 8px rgba(242, 185, 204, 0.3);
+
+    box-shadow:
+        inset 2px 0 3px rgba(255, 255, 255, 0.6),
+        0 0 8px rgba(242, 185, 204, 0.3);
 }
 
 .wick {
@@ -788,7 +1127,7 @@ body.cake-page {
 }
 
 /* =========================================
-   BLOW INSTRUCTION
+   BLOW SECTION
 ========================================= */
 
 .blow-section {
@@ -809,7 +1148,7 @@ body.cake-page {
     line-height: 1.4;
 }
 
-/* MANUAL BLOW BUTTON */
+/* MANUAL BUTTON */
 
 .blow-button {
     display: inline-flex;
@@ -870,7 +1209,6 @@ body.cake-page {
 
 /* =========================================
    VOICE COMMAND BUTTON
-   Created dynamically by cake.js
 ========================================= */
 
 .voice-blow-button {
@@ -923,7 +1261,7 @@ body.cake-page {
     transform: none;
 }
 
-/* VOICE STATUS MESSAGE */
+/* VOICE STATUS */
 
 .voice-status {
     min-height: 16px;
@@ -937,8 +1275,6 @@ body.cake-page {
 
     text-align: center;
     opacity: 0.85;
-
-    transition: opacity 0.3s ease;
 }
 
 .voice-hint {
@@ -950,7 +1286,7 @@ body.cake-page {
 }
 
 /* =========================================
-   AFTER BLOWING
+   AFTER WISH
 ========================================= */
 
 .after-wish {
@@ -1023,39 +1359,56 @@ body.cake-page {
 }
 
 /* =========================================
-   CELEBRATION ANIMATION STATES
+   PANDA ANIMATION STATES
+   Controlled by cake.js
 ========================================= */
 
-body.blown .flame {
-    animation: flameOut 0.35s ease forwards;
+#panda.panda-preparing {
+    animation: pandaPrepare 0.65s ease-in-out forwards;
+    transform-origin: center bottom;
 }
 
-body.blown .panda {
-    animation: pandaBlow 1.3s ease-in-out;
+#panda.panda-blowing {
+    animation: pandaBlow 1.15s ease-in-out forwards;
+    transform-origin: center bottom;
 }
 
-body.blown .panda-caption {
-    color: var(--cake-gold);
+#panda.panda-celebrating {
+    animation: pandaCelebrate 0.75s ease-in-out 2;
+    transform-origin: center bottom;
 }
 
-body.blown .blow-instruction {
-    color: var(--cake-gold);
+.panda-head.panda-preparing {
+    animation: pandaHeadPrepare 0.65s ease-in-out forwards;
+    transform-origin: center bottom;
 }
 
-body.blown .blow-button {
-    opacity: 0.5;
-    pointer-events: none;
-    cursor: default;
+.panda-head.panda-blowing {
+    animation: pandaHeadBlow 1.15s ease-in-out forwards;
+    transform-origin: center bottom;
 }
 
-body.blown .voice-blow-button {
-    opacity: 0.5;
-    pointer-events: none;
-    cursor: default;
+/* =========================================
+   CANDLE WIND STATES
+   Do not extinguish all flames together.
+   JavaScript controls each candle separately.
+========================================= */
+
+.candle .flame {
+    transform-origin: center bottom;
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
 }
 
-body.blown .voice-hint {
-    display: none;
+.candle .flame.flame-bending {
+    transform: rotate(-28deg) scaleX(0.75);
+    filter: brightness(1.4);
+}
+
+.candle .flame.flame-extinguished {
+    opacity: 0 !important;
+    transform: translateY(5px) scale(0.1) !important;
 }
 
 /* =========================================
@@ -1098,21 +1451,73 @@ body.blown .voice-hint {
     }
 }
 
-@keyframes pandaBlow {
-    0%, 100% {
+@keyframes pandaPrepare {
+    0% {
         transform: translateY(0) scale(1);
     }
 
-    30% {
-        transform: translateY(-5px) scale(1.03);
+    55% {
+        transform: translateY(-5px) scale(1.015);
+    }
+
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes pandaBlow {
+    0% {
+        transform: translateX(0) scale(1);
+    }
+
+    25% {
+        transform: translateX(5px) scale(1.02);
     }
 
     55% {
-        transform: translateY(0) scale(0.97);
+        transform: translateX(12px) scale(1.035);
     }
 
-    75% {
-        transform: translateY(-3px) scale(1);
+    100% {
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes pandaCelebrate {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(-3deg);
+    }
+}
+
+@keyframes pandaHeadPrepare {
+    0%, 100% {
+        transform: rotate(0);
+    }
+
+    50% {
+        transform: rotate(5deg) translateY(2px);
+    }
+}
+
+@keyframes pandaHeadBlow {
+    0% {
+        transform: rotate(0) translateX(0);
+    }
+
+    35% {
+        transform: rotate(-9deg) translateX(8px);
+    }
+
+    70% {
+        transform: rotate(-5deg) translateX(5px);
+    }
+
+    100% {
+        transform: rotate(0) translateX(0);
     }
 }
 
@@ -1137,23 +1542,6 @@ body.blown .voice-hint {
 
     to {
         transform: rotate(5deg) scale(1.05, 0.95);
-    }
-}
-
-@keyframes flameOut {
-    0% {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    50% {
-        opacity: 0.8;
-        transform: scale(0.7, 1.3);
-    }
-
-    100% {
-        opacity: 0;
-        transform: scale(0);
     }
 }
 
@@ -1199,7 +1587,7 @@ body.blown .voice-hint {
     .cake-area {
         transform: scale(0.88);
         transform-origin: center top;
-        height: 285px;
+        height: 310px;
         margin-bottom: -25px;
     }
 
