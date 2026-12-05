@@ -2,21 +2,16 @@
 /* =========================================
    BIRTHDAY SURPRISE
    PHASE 01 + PHASE 02
-   VOICE ACTIVATION + CINEMATIC PARTICLES
+   VOICE + MANUAL ENTRY + CINEMATIC PARTICLES
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+
     const birthdayMessage = document.getElementById("birthdayMessage");
     const liveStatus = document.getElementById("liveStatus");
-
-    if (!canvas || !birthdayMessage) {
-        console.error("Birthday experience elements are missing.");
-        return;
-    }
-
-    const ctx = canvas.getContext("2d");
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -26,7 +21,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let activated = false;
     let recognition = null;
     let restartTimer = null;
-    let fallbackButton = null;
 
     const COLORS = [
         "#f2b9cc",
@@ -62,7 +56,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.addEventListener("resize", resizeCanvas);
-
     resizeCanvas();
 
     /* =====================================
@@ -127,9 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const pulse =
                 0.75 +
-                Math.sin(
-                    this.life * this.twinkle + this.phase
-                ) * 0.25;
+                Math.sin(this.life * this.twinkle + this.phase) * 0.25;
 
             ctx.save();
 
@@ -149,7 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             ctx.fill();
-
             ctx.restore();
         }
 
@@ -176,13 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const delay = Math.random() * 18;
 
             particles.push(
-                new Particle(
-                    x,
-                    y,
-                    angle,
-                    speed,
-                    delay
-                )
+                new Particle(x, y, angle, speed, delay)
             );
         }
     }
@@ -250,16 +234,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function createAmbientParticles() {
 
-        if (!celebrating) return;
-
-        if (Math.random() < 0.22) {
-
-            const x = Math.random() * width;
-            const y = height + 5;
+        if (celebrating && Math.random() < 0.22) {
 
             const particle = new Particle(
-                x,
-                y,
+                Math.random() * width,
+                height + 5,
                 -Math.PI / 2 + (Math.random() - 0.5),
                 Math.random() * 1.2 + 0.3
             );
@@ -269,90 +248,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             particles.push(particle);
         }
-    }
-
-    /* =====================================
-       FLOATING PETALS
-    ===================================== */
-
-    class Petal {
-
-        constructor() {
-
-            this.x = Math.random() * width;
-            this.y = height + Math.random() * 100;
-
-            this.size = Math.random() * 7 + 4;
-
-            this.speedY = Math.random() * 0.8 + 0.35;
-            this.speedX = Math.random() * 0.6 - 0.3;
-
-            this.rotation = Math.random() * Math.PI * 2;
-            this.rotationSpeed = Math.random() * 0.015 - 0.0075;
-
-            this.alpha = Math.random() * 0.35 + 0.25;
-
-            this.sway = Math.random() * 2;
-            this.phase = Math.random() * Math.PI * 2;
-        }
-
-        update() {
-
-            this.y -= this.speedY;
-
-            this.x +=
-                this.speedX +
-                Math.sin(this.phase) * this.sway * 0.1;
-
-            this.phase += 0.015;
-            this.rotation += this.rotationSpeed;
-
-            if (this.y < -20) {
-                this.reset();
-            }
-        }
-
-        draw() {
-
-            ctx.save();
-
-            ctx.translate(this.x, this.y);
-            ctx.rotate(this.rotation);
-
-            ctx.globalAlpha = this.alpha;
-
-            ctx.fillStyle = Math.random() > 0.5
-                ? "#e9a5bf"
-                : "#f2c6d7";
-
-            ctx.beginPath();
-
-            ctx.ellipse(
-                0,
-                0,
-                this.size * 0.55,
-                this.size,
-                0,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        reset() {
-
-            this.x = Math.random() * width;
-            this.y = height + 30;
-        }
-    }
-
-    const petals = [];
-
-    for (let i = 0; i < 24; i++) {
-        petals.push(new Petal());
     }
 
     /* =====================================
@@ -377,85 +272,27 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        if (celebrating) {
-
-            for (const petal of petals) {
-                petal.update();
-                petal.draw();
-            }
-        }
-
         requestAnimationFrame(animateParticles);
     }
 
     animateParticles();
 
     /* =====================================
-       REMOVE FALLBACK BUTTON
+       REMOVE ENTRY OPTIONS
     ===================================== */
 
-    function removeFallbackButton() {
+    function removeEntryOptions() {
 
-        if (fallbackButton) {
+        const entryOptions =
+            document.getElementById("entryOptions");
 
-            fallbackButton.remove();
-            fallbackButton = null;
+        if (entryOptions) {
+            entryOptions.remove();
         }
     }
 
     /* =====================================
-       FALLBACK BUTTON
-    ===================================== */
-
-    function showFallbackButton(message) {
-
-        if (celebrating || fallbackButton) return;
-
-        fallbackButton = document.createElement("button");
-
-        fallbackButton.type = "button";
-        fallbackButton.textContent = "START CELEBRATION";
-
-        Object.assign(fallbackButton.style, {
-
-            position: "fixed",
-            bottom: "35px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: "100",
-
-            padding: "14px 25px",
-
-            border: "1px solid rgba(233,193,138,0.8)",
-            borderRadius: "40px",
-
-            background: "rgba(35,15,29,0.9)",
-            color: "#ffe3ed",
-
-            fontFamily: "DM Sans, sans-serif",
-            fontSize: "11px",
-            letterSpacing: "2px",
-
-            cursor: "pointer",
-
-            boxShadow: "0 0 25px rgba(233,193,138,0.12)",
-            backdropFilter: "blur(12px)"
-        });
-
-        fallbackButton.addEventListener(
-            "click",
-            startCelebration
-        );
-
-        document.body.appendChild(fallbackButton);
-
-        if (liveStatus) {
-            liveStatus.textContent = message;
-        }
-    }
-
-    /* =====================================
-       CELEBRATION TRIGGER
+       START CELEBRATION
     ===================================== */
 
     function startCelebration() {
@@ -466,11 +303,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.body.classList.add("celebrating");
 
-        if (liveStatus) {
-            liveStatus.textContent =
-                "Happy Birthday! The celebration has started.";
-        }
+        liveStatus.textContent =
+            "Happy Birthday! The celebration has started.";
 
+        removeEntryOptions();
         removeFallbackButton();
 
         if (recognition) {
@@ -490,7 +326,107 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       VOICE RECOGNITION
+       ENTRY BUTTONS
+    ===================================== */
+
+    const entryOptions = document.createElement("div");
+
+    entryOptions.id = "entryOptions";
+
+    Object.assign(entryOptions.style, {
+        position: "fixed",
+        left: "50%",
+        bottom: "12%",
+        transform: "translateX(-50%)",
+        width: "min(90%, 360px)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "15px",
+        zIndex: "200",
+        textAlign: "center"
+    });
+
+    const voiceEntryButton = document.createElement("button");
+
+    voiceEntryButton.type = "button";
+    voiceEntryButton.textContent = "🎙 TAP TO SPEAK";
+
+    const manualEntryButton = document.createElement("button");
+
+    manualEntryButton.type = "button";
+    manualEntryButton.textContent =
+        "EXPLORE WITHOUT MICROPHONE";
+
+    function styleEntryButton(button, primary = false) {
+
+        Object.assign(button.style, {
+            width: "100%",
+            padding: "15px 20px",
+            border: primary
+                ? "1px solid rgba(233,193,138,.8)"
+                : "1px solid rgba(242,185,204,.5)",
+            borderRadius: "40px",
+            background: primary
+                ? "rgba(55,25,43,.88)"
+                : "rgba(20,12,20,.75)",
+            color: primary ? "#ffe3ed" : "#f2b9cc",
+            fontFamily: "DM Sans, sans-serif",
+            fontSize: "11px",
+            fontWeight: "500",
+            letterSpacing: "2px",
+            cursor: "pointer",
+            backdropFilter: "blur(12px)",
+            boxShadow: primary
+                ? "0 0 25px rgba(233,193,138,.15)"
+                : "0 0 20px rgba(242,185,204,.08)",
+            transition: "all .3s ease"
+        });
+
+        button.addEventListener("mouseenter", () => {
+            button.style.transform = "translateY(-2px)";
+        });
+
+        button.addEventListener("mouseleave", () => {
+            button.style.transform = "translateY(0)";
+        });
+    }
+
+    styleEntryButton(voiceEntryButton, true);
+    styleEntryButton(manualEntryButton, false);
+
+    const entryHint = document.createElement("p");
+
+    entryHint.textContent =
+        "Choose how you would like to begin";
+
+    Object.assign(entryHint.style, {
+        color: "rgba(255,227,237,.55)",
+        fontFamily: "DM Sans, sans-serif",
+        fontSize: "10px",
+        letterSpacing: "1.5px",
+        margin: "0 0 5px"
+    });
+
+    entryOptions.appendChild(entryHint);
+    entryOptions.appendChild(voiceEntryButton);
+    entryOptions.appendChild(manualEntryButton);
+
+    document.body.appendChild(entryOptions);
+
+    /* =====================================
+       MANUAL ENTRY — NO MICROPHONE
+    ===================================== */
+
+    manualEntryButton.addEventListener("click", () => {
+
+        // Directly starts the celebration.
+        // Does not request microphone permission.
+        startCelebration();
+    });
+
+    /* =====================================
+       VOICE ENTRY
     ===================================== */
 
     function setupVoiceRecognition() {
@@ -502,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!SpeechRecognition) {
 
             showFallbackButton(
-                "Voice recognition is not supported. Use the button to continue."
+                "Voice recognition is not supported. Use the manual button."
             );
 
             return;
@@ -556,7 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ) {
 
                 showFallbackButton(
-                    "Microphone unavailable. Use the button to continue."
+                    "Voice recognition is unavailable. Use the button to continue."
                 );
             }
         };
@@ -565,13 +501,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!activated || celebrating) return;
 
-            if (restartTimer) {
-                clearTimeout(restartTimer);
-            }
-
             restartTimer = setTimeout(() => {
-
-                if (!activated || celebrating) return;
 
                 try {
                     recognition.start();
@@ -582,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
-            }, 800);
+            }, 700);
         };
 
         try {
@@ -597,47 +527,89 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             showFallbackButton(
-                "Microphone permission is unavailable. Use the button to continue."
+                "Microphone unavailable. Use the button to continue."
             );
         }
     }
 
-    /* =====================================
-       FIRST USER INTERACTION
-    ===================================== */
-
-    function activateExperience() {
+    voiceEntryButton.addEventListener("click", () => {
 
         if (activated || celebrating) return;
 
         activated = true;
 
-        setupVoiceRecognition();
-    }
+        voiceEntryButton.disabled = true;
+        voiceEntryButton.textContent = "🎙 LISTENING...";
 
-    document.addEventListener(
-        "pointerdown",
-        activateExperience,
-        { once: true }
-    );
+        setupVoiceRecognition();
+    });
 
     /* =====================================
-       KEYBOARD FALLBACK
+       FALLBACK BUTTON
     ===================================== */
 
-    document.addEventListener("keydown", function (event) {
+    let fallbackButton = null;
+
+    function showFallbackButton(message) {
+
+        if (celebrating || fallbackButton) return;
+
+        fallbackButton = document.createElement("button");
+
+        fallbackButton.textContent = "START CELEBRATION";
+
+        Object.assign(fallbackButton.style, {
+            position: "fixed",
+            bottom: "35px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: "250",
+            padding: "14px 25px",
+            border: "1px solid rgba(233,193,138,.8)",
+            borderRadius: "40px",
+            background: "rgba(35,15,29,.9)",
+            color: "#ffe3ed",
+            fontFamily: "DM Sans, sans-serif",
+            fontSize: "11px",
+            letterSpacing: "2px",
+            cursor: "pointer",
+            backdropFilter: "blur(12px)"
+        });
+
+        fallbackButton.addEventListener(
+            "click",
+            startCelebration
+        );
+
+        document.body.appendChild(fallbackButton);
+
+        liveStatus.textContent = message;
+    }
+
+    function removeFallbackButton() {
+
+        if (fallbackButton) {
+            fallbackButton.remove();
+            fallbackButton = null;
+        }
+    }
+
+    /* =====================================
+       KEYBOARD BACKUP
+    ===================================== */
+
+    document.addEventListener("keydown", event => {
 
         if (
             !celebrating &&
-            event.key === "Enter" &&
-            fallbackButton
+            event.key === "Enter"
         ) {
             startCelebration();
         }
     });
 
     /* =====================================
-       PAGE CLEANUP
+       CLEANUP
     ===================================== */
 
     window.addEventListener("pagehide", () => {
@@ -649,7 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (recognition) {
 
             try {
-                recognition.stop();
+                recognition.abort();
             } catch (error) {
                 // Safe cleanup.
             }
