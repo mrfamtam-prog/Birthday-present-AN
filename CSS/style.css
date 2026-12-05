@@ -1,0 +1,212 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #050505;
+    font-family: "DM Sans", sans-serif;
+}
+
+#entrance {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #050505;
+    isolation: isolate;
+}
+
+#particleCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.spotlight {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+
+    background: radial-gradient(
+        circle,
+        rgba(245, 185, 205, 0.25) 0%,
+        rgba(220, 150, 180, 0.10) 35%,
+        transparent 72%
+    );
+
+    filter: blur(12px);
+}
+
+.birthday-message {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    width: min(90%, 850px);
+    transform: translate(-50%, -45%);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.eyebrow {
+    display: block;
+    color: #D8B58B;
+    font-size: 11px;
+    letter-spacing: 5px;
+    margin-bottom: 25px;
+}
+
+.birthday-message h1 {
+    color: #F8E8EC;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(48px, 9vw, 100px);
+    font-weight: 500;
+    line-height: 1.05;
+}
+
+.birthday-message h1 span {
+    display: block;
+    margin-top: 15px;
+    color: #E9A9BC;
+    font-size: 0.65em;
+    font-style: italic;
+}
+
+.golden-line {
+    width: 0;
+    height: 1px;
+    margin: 30px auto;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #D6AD70,
+        transparent
+    );
+}
+
+.birthday-message p {
+    color: #D9C7CE;
+    font-size: clamp(13px, 2vw, 17px);
+    letter-spacing: 1px;
+    line-height: 1.8;
+}
+
+.heart {
+    color: #E9A9BC;
+    font-size: 25px;
+    margin-top: 25px;
+    opacity: 0;
+}
+
+#entrance.celebrating .spotlight {
+    animation: spotlightReveal 2.5s ease forwards;
+}
+
+#entrance.celebrating .birthday-message {
+    visibility: visible;
+    animation: messageReveal 2.5s 1.2s ease forwards;
+}
+
+#entrance.celebrating .golden-line {
+    animation: lineReveal 1.5s 2.5s ease forwards;
+}
+
+#entrance.celebrating .heart {
+    animation: heartReveal 1s 3.3s ease forwards;
+}
+
+@keyframes spotlightReveal {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(5);
+        opacity: 1;
+    }
+}
+
+@keyframes messageReveal {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -35%);
+        filter: blur(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+        filter: blur(0);
+    }
+}
+
+@keyframes lineReveal {
+    to {
+        width: min(240px, 70%);
+    }
+}
+
+@keyframes heartReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .eyebrow {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .birthday-message p {
+        max-width: 300px;
+        margin: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
