@@ -1,44 +1,258 @@
 
 /* =========================================
    BIRTHDAY SURPRISE
-   PHASE 01 + PHASE 02
-   VOICE + MANUAL ENTRY + CINEMATIC PARTICLES
+   PHASE 01 — CINEMATIC ENTRANCE
+   Voice Optional • Manual Entry • Particles
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const canvas = document.getElementById("particleCanvas");
-    const ctx = canvas.getContext("2d");
+    const body = document.body;
 
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas?.getContext("2d");
+
+    const entrance = document.getElementById("entrance");
     const birthdayMessage = document.getElementById("birthdayMessage");
+
+    const manualEntry = document.getElementById("manualEntry");
+    const manualButton = document.getElementById("manualExploreButton");
+
     const liveStatus = document.getElementById("liveStatus");
+
+    if (!canvas || !ctx || !entrance || !birthdayMessage || !manualButton) {
+        console.error("Birthday entrance: Required elements are missing.");
+        return;
+    }
+
+    /* =====================================
+       SETTINGS
+    ===================================== */
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
 
     let particles = [];
-    let celebrating = false;
-    let activated = false;
-    let recognition = null;
-    let restartTimer = null;
+    let petals = [];
 
-    const COLORS = [
-        "#f2b9cc",
-        "#ffe3ed",
+    let celebrationStarted = false;
+    let microphoneAttempted = false;
+    let recognition = null;
+    let listening = false;
+
+    const colors = [
+        "#f6c4d7",
+        "#e9a8c2",
+        "#f9e4ec",
         "#e9c18a",
-        "#f7d9b5",
-        "#ffffff",
-        "#d989ad",
-        "#c77a9c"
+        "#ffffff"
     ];
 
     /* =====================================
-       CANVAS SETUP
+       ENTRANCE STYLING
+       Keeps the manual button visible
+    ===================================== */
+
+    const entranceStyle = document.createElement("style");
+
+    entranceStyle.textContent = `
+        #entrance {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .manual-entry {
+            position: absolute;
+            z-index: 5;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            text-align: center;
+            transition:
+                opacity 1s ease,
+                visibility 1s ease,
+                transform 1s ease;
+        }
+
+        .manual-entry.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-18px);
+        }
+
+        .manual-entry-sparkle {
+            color: #e9c18a;
+            font-size: 24px;
+            margin-bottom: 24px;
+            animation: entrySparkle 3s ease-in-out infinite;
+        }
+
+        .manual-entry-eyebrow {
+            color: #d6b58f;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+        }
+
+        .manual-entry-title {
+            color: #f8e4ed;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(48px, 8vw, 82px);
+            font-weight: 400;
+            line-height: 1;
+            margin: 0 0 16px;
+        }
+
+        .manual-entry-description {
+            color: #c8b4c0;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0 0 34px;
+        }
+
+        .manual-entry-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            min-height: 54px;
+            padding: 0 30px;
+            border: 1px solid rgba(233,193,138,.65);
+            border-radius: 50px;
+            background: linear-gradient(135deg, #e9c18a, #d9a8bd);
+            color: #21131d;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 28px rgba(217,168,189,.15);
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease;
+        }
+
+        .manual-entry-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 38px rgba(217,168,189,.3);
+        }
+
+        .manual-entry-button:focus-visible {
+            outline: 2px solid #fff0f6;
+            outline-offset: 5px;
+        }
+
+        .manual-entry-arrow {
+            font-size: 17px;
+        }
+
+        .manual-entry-footer {
+            color: #947d8d;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-top: 28px;
+        }
+
+        #birthdayMessage {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                opacity 1.5s ease,
+                visibility 1.5s ease;
+        }
+
+        body.celebrating #birthdayMessage {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.celebrating .manual-entry {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-18px);
+        }
+
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .birthday-message {
+            position: relative;
+            z-index: 4;
+        }
+
+        @keyframes entrySparkle {
+            0%, 100% {
+                opacity: .55;
+                transform: scale(.9) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2) rotate(35deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .manual-entry-eyebrow {
+                font-size: 9px;
+                letter-spacing: 3px;
+            }
+
+            .manual-entry-description {
+                max-width: 280px;
+            }
+
+            .manual-entry-button {
+                padding: 0 23px;
+                font-size: 9px;
+                letter-spacing: 1.5px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .manual-entry-sparkle {
+                animation: none;
+            }
+
+            .manual-entry,
+            #birthdayMessage {
+                transition: none;
+            }
+        }
+    `;
+
+    document.head.appendChild(entranceStyle);
+
+    /* =====================================
+       CANVAS
     ===================================== */
 
     function resizeCanvas() {
 
-        const dpr = Math.min(
+        const ratio = Math.min(
             window.devicePixelRatio || 1,
             2
         );
@@ -46,17 +260,18 @@ document.addEventListener("DOMContentLoaded", () => {
         width = window.innerWidth;
         height = window.innerHeight;
 
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
 
         canvas.style.width = width + "px";
         canvas.style.height = height + "px";
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
-    window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
+
+    window.addEventListener("resize", resizeCanvas);
 
     /* =====================================
        PARTICLE CLASS
@@ -64,68 +279,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
     class Particle {
 
-        constructor(x, y, angle, speed, delay = 0) {
+        constructor(x, y, type = "sparkle") {
 
             this.x = x;
             this.y = y;
+            this.type = type;
+
+            this.life = 100;
+            this.opacity = 1;
+
+            this.color = colors[
+                Math.floor(Math.random() * colors.length)
+            ];
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 3.5 + .5;
 
             this.vx = Math.cos(angle) * speed;
             this.vy = Math.sin(angle) * speed;
 
-            this.size = Math.random() * 2.8 + 0.6;
+            this.size = Math.random() * 3 + 1;
 
-            this.color = COLORS[
-                Math.floor(Math.random() * COLORS.length)
-            ];
-
-            this.life = 0;
-            this.maxLife = Math.random() * 110 + 100;
-
-            this.gravity = Math.random() * 0.012 + 0.004;
-            this.friction = 0.986;
-
-            this.alpha = 1;
-            this.delay = delay;
-
-            this.twinkle = Math.random() * 0.08;
-            this.phase = Math.random() * Math.PI * 2;
+            this.decay = Math.random() * .7 + .35;
         }
 
         update() {
 
-            if (this.delay > 0) {
-                this.delay--;
-                return;
-            }
-
-            this.life++;
-
-            this.vx *= this.friction;
-            this.vy *= this.friction;
-
-            this.vy += this.gravity;
-
             this.x += this.vx;
             this.y += this.vy;
 
-            this.alpha = Math.max(
-                0,
-                1 - this.life / this.maxLife
-            );
+            this.vx *= .985;
+            this.vy *= .985;
+
+            this.vy += .008;
+
+            this.life -= this.decay;
+            this.opacity = Math.max(0, this.life / 100);
         }
 
         draw() {
 
-            if (this.delay > 0 || this.alpha <= 0) return;
-
-            const pulse =
-                0.75 +
-                Math.sin(this.life * this.twinkle + this.phase) * 0.25;
-
             ctx.save();
 
-            ctx.globalAlpha = this.alpha * pulse;
+            ctx.globalAlpha = this.opacity;
             ctx.fillStyle = this.color;
+
             ctx.shadowBlur = 12;
             ctx.shadowColor = this.color;
 
@@ -140,11 +338,8 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             ctx.fill();
-            ctx.restore();
-        }
 
-        isDead() {
-            return this.life >= this.maxLife;
+            ctx.restore();
         }
     }
 
@@ -152,294 +347,214 @@ document.addEventListener("DOMContentLoaded", () => {
        PARTICLE BURST
     ===================================== */
 
-    function createParticleBurst(x, y, amount, radius = 1) {
+    function burst(x, y, amount = 45) {
+
+        if (reducedMotion) return;
 
         for (let i = 0; i < amount; i++) {
 
-            const angle =
-                (Math.PI * 2 * i) / amount +
-                (Math.random() - 0.5) * 0.3;
-
-            const speed =
-                (Math.random() * 5 + 1.5) * radius;
-
-            const delay = Math.random() * 18;
-
             particles.push(
-                new Particle(x, y, angle, speed, delay)
+                new Particle(x, y)
             );
+        }
+
+        if (particles.length > 800) {
+            particles.splice(0, particles.length - 800);
         }
     }
 
     /* =====================================
-       CINEMATIC CELEBRATION
+       FLOATING PETALS
     ===================================== */
 
-    function startParticleCelebration() {
+    function createPetals() {
 
-        const centerX = width / 2;
-        const centerY = height / 2;
+        if (reducedMotion) return;
 
-        createParticleBurst(
-            centerX,
-            centerY,
-            260,
-            1.8
-        );
+        for (let i = 0; i < 22; i++) {
 
-        setTimeout(() => {
+            petals.push({
 
-            createParticleBurst(
-                centerX - width * 0.22,
-                centerY + 20,
-                130,
-                1.2
-            );
+                x: Math.random() * width,
+                y: Math.random() * height,
 
-            createParticleBurst(
-                centerX + width * 0.22,
-                centerY - 20,
-                130,
-                1.2
-            );
+                size: Math.random() * 5 + 3,
 
-        }, 350);
+                speed: Math.random() * .5 + .2,
 
-        setTimeout(() => {
+                drift: Math.random() * .6 - .3,
 
-            createParticleBurst(
-                centerX,
-                centerY - height * 0.22,
-                180,
-                1.5
-            );
+                rotation: Math.random() * 360,
 
-        }, 700);
+                rotationSpeed: Math.random() * 1.2 - .6,
 
-        setTimeout(() => {
-
-            createParticleBurst(
-                centerX,
-                centerY,
-                300,
-                1.1
-            );
-
-        }, 1200);
-    }
-
-    /* =====================================
-       AMBIENT PARTICLES
-    ===================================== */
-
-    function createAmbientParticles() {
-
-        if (celebrating && Math.random() < 0.22) {
-
-            const particle = new Particle(
-                Math.random() * width,
-                height + 5,
-                -Math.PI / 2 + (Math.random() - 0.5),
-                Math.random() * 1.2 + 0.3
-            );
-
-            particle.maxLife = 180;
-            particle.size = Math.random() * 2 + 0.5;
-
-            particles.push(particle);
+                opacity: Math.random() * .35 + .15
+            });
         }
     }
 
+    function drawPetals() {
+
+        petals.forEach(petal => {
+
+            petal.y += petal.speed;
+            petal.x += petal.drift;
+
+            petal.rotation += petal.rotationSpeed;
+
+            if (petal.y > height + 20) {
+                petal.y = -20;
+                petal.x = Math.random() * width;
+            }
+
+            if (petal.x < -20) petal.x = width + 20;
+            if (petal.x > width + 20) petal.x = -20;
+
+            ctx.save();
+
+            ctx.translate(petal.x, petal.y);
+            ctx.rotate(petal.rotation * Math.PI / 180);
+
+            ctx.globalAlpha = petal.opacity;
+            ctx.fillStyle = "#e9a8c2";
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                0,
+                0,
+                petal.size * .65,
+                petal.size,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            ctx.restore();
+        });
+    }
+
     /* =====================================
-       ANIMATION LOOP
+       RENDER LOOP
     ===================================== */
 
-    function animateParticles() {
+    function render(time = 0) {
 
         ctx.clearRect(0, 0, width, height);
 
-        createAmbientParticles();
+        particles = particles.filter(
+            particle => particle.life > 0
+        );
 
-        for (let i = particles.length - 1; i >= 0; i--) {
-
-            const particle = particles[i];
+        particles.forEach(particle => {
 
             particle.update();
             particle.draw();
+        });
 
-            if (particle.isDead()) {
-                particles.splice(i, 1);
-            }
-        }
+        drawPetals();
 
-        requestAnimationFrame(animateParticles);
+        requestAnimationFrame(render);
     }
 
-    animateParticles();
+    createPetals();
+    render();
 
     /* =====================================
-       REMOVE ENTRY OPTIONS
-    ===================================== */
-
-    function removeEntryOptions() {
-
-        const entryOptions =
-            document.getElementById("entryOptions");
-
-        if (entryOptions) {
-            entryOptions.remove();
-        }
-    }
-
-    /* =====================================
-       START CELEBRATION
+       CELEBRATION
     ===================================== */
 
     function startCelebration() {
 
-        if (celebrating) return;
+        if (celebrationStarted) return;
 
-        celebrating = true;
+        celebrationStarted = true;
 
-        document.body.classList.add("celebrating");
+        stopRecognition();
 
-        liveStatus.textContent =
-            "Happy Birthday! The celebration has started.";
+        body.classList.add("celebrating");
 
-        removeEntryOptions();
-        removeFallbackButton();
-
-        if (recognition) {
-
-            try {
-                recognition.stop();
-            } catch (error) {
-                // Recognition may already be stopped.
-            }
+        if (manualEntry) {
+            manualEntry.classList.add("hidden");
         }
 
-        if (restartTimer) {
-            clearTimeout(restartTimer);
+        if (liveStatus) {
+            liveStatus.textContent =
+                "Your birthday surprise has begun.";
         }
 
-        startParticleCelebration();
+        if (reducedMotion) return;
+
+        // First cinematic burst
+        burst(width / 2, height / 2, 110);
+
+        // Additional gentle bursts
+        setTimeout(() => {
+            burst(width * .25, height * .4, 35);
+        }, 450);
+
+        setTimeout(() => {
+            burst(width * .75, height * .4, 35);
+        }, 850);
+
+        setTimeout(() => {
+            burst(width / 2, height * .7, 45);
+        }, 1250);
     }
 
     /* =====================================
-       ENTRY BUTTONS
+       MANUAL ENTRY
+       Never requests microphone permission
     ===================================== */
 
-    const entryOptions = document.createElement("div");
+    manualButton.addEventListener("click", event => {
 
-    entryOptions.id = "entryOptions";
+        event.stopPropagation();
 
-    Object.assign(entryOptions.style, {
-        position: "fixed",
-        left: "50%",
-        bottom: "12%",
-        transform: "translateX(-50%)",
-        width: "min(90%, 360px)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "15px",
-        zIndex: "200",
-        textAlign: "center"
-    });
-
-    const voiceEntryButton = document.createElement("button");
-
-    voiceEntryButton.type = "button";
-    voiceEntryButton.textContent = "🎙 TAP TO SPEAK";
-
-    const manualEntryButton = document.createElement("button");
-
-    manualEntryButton.type = "button";
-    manualEntryButton.textContent =
-        "EXPLORE WITHOUT MICROPHONE";
-
-    function styleEntryButton(button, primary = false) {
-
-        Object.assign(button.style, {
-            width: "100%",
-            padding: "15px 20px",
-            border: primary
-                ? "1px solid rgba(233,193,138,.8)"
-                : "1px solid rgba(242,185,204,.5)",
-            borderRadius: "40px",
-            background: primary
-                ? "rgba(55,25,43,.88)"
-                : "rgba(20,12,20,.75)",
-            color: primary ? "#ffe3ed" : "#f2b9cc",
-            fontFamily: "DM Sans, sans-serif",
-            fontSize: "11px",
-            fontWeight: "500",
-            letterSpacing: "2px",
-            cursor: "pointer",
-            backdropFilter: "blur(12px)",
-            boxShadow: primary
-                ? "0 0 25px rgba(233,193,138,.15)"
-                : "0 0 20px rgba(242,185,204,.08)",
-            transition: "all .3s ease"
-        });
-
-        button.addEventListener("mouseenter", () => {
-            button.style.transform = "translateY(-2px)";
-        });
-
-        button.addEventListener("mouseleave", () => {
-            button.style.transform = "translateY(0)";
-        });
-    }
-
-    styleEntryButton(voiceEntryButton, true);
-    styleEntryButton(manualEntryButton, false);
-
-    const entryHint = document.createElement("p");
-
-    entryHint.textContent =
-        "Choose how you would like to begin";
-
-    Object.assign(entryHint.style, {
-        color: "rgba(255,227,237,.55)",
-        fontFamily: "DM Sans, sans-serif",
-        fontSize: "10px",
-        letterSpacing: "1.5px",
-        margin: "0 0 5px"
-    });
-
-    entryOptions.appendChild(entryHint);
-    entryOptions.appendChild(voiceEntryButton);
-    entryOptions.appendChild(manualEntryButton);
-
-    document.body.appendChild(entryOptions);
-
-    /* =====================================
-       MANUAL ENTRY — NO MICROPHONE
-    ===================================== */
-
-    manualEntryButton.addEventListener("click", () => {
-
-        // Directly starts the celebration.
-        // Does not request microphone permission.
         startCelebration();
     });
 
     /* =====================================
-       VOICE ENTRY
+       VOICE RECOGNITION
     ===================================== */
 
-    function setupVoiceRecognition() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
-        const SpeechRecognition =
-            window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
+    function stopRecognition() {
+
+        if (recognition && listening) {
+
+            listening = false;
+
+            try {
+                recognition.stop();
+            } catch (error) {
+                // Recognition may already have stopped.
+            }
+        }
+    }
+
+    function startVoiceRecognition() {
+
+        if (
+            celebrationStarted ||
+            microphoneAttempted
+        ) {
+            return;
+        }
+
+        microphoneAttempted = true;
 
         if (!SpeechRecognition) {
 
-            showFallbackButton(
-                "Voice recognition is not supported. Use the manual button."
-            );
+            if (liveStatus) {
+                liveStatus.textContent =
+                    "Voice recognition is not supported. Use the See Your Surprises button.";
+            }
 
             return;
         }
@@ -447,72 +562,71 @@ document.addEventListener("DOMContentLoaded", () => {
         recognition = new SpeechRecognition();
 
         recognition.lang = "en-US";
-        recognition.continuous = true;
+        recognition.continuous = false;
         recognition.interimResults = false;
         recognition.maxAlternatives = 3;
 
-        recognition.onresult = function (event) {
+        recognition.onstart = () => {
 
-            for (
-                let i = event.resultIndex;
-                i < event.results.length;
-                i++
-            ) {
+            listening = true;
 
-                if (!event.results[i].isFinal) continue;
-
-                const transcript = event.results[i][0]
-                    .transcript
-                    .toLowerCase()
-                    .replace(/[.,!?]/g, " ")
-                    .trim();
-
-                console.log("Voice detected:", transcript);
-
-                if (/\bhappy birthday\b/.test(transcript)) {
-
-                    startCelebration();
-                    return;
-                }
+            if (liveStatus) {
+                liveStatus.textContent =
+                    'Listening. Say "Happy Birthday".';
             }
         };
 
-        recognition.onerror = function (event) {
+        recognition.onresult = event => {
+
+            const transcript = event.results[0][0]
+                .transcript
+                .toLowerCase()
+                .replace(/[.,!?]/g, "")
+                .trim();
+
+            console.log("Voice command:", transcript);
+
+            if (
+                transcript.includes("happy birthday") ||
+                transcript.includes("happy bday")
+            ) {
+
+                startCelebration();
+
+            } else if (liveStatus) {
+
+                liveStatus.textContent =
+                    'Please say "Happy Birthday", or use See Your Surprises.';
+            }
+        };
+
+        recognition.onerror = event => {
+
+            listening = false;
 
             console.warn(
-                "Speech recognition error:",
+                "Voice recognition error:",
                 event.error
             );
 
-            if (
-                event.error === "not-allowed" ||
-                event.error === "service-not-allowed" ||
-                event.error === "audio-capture" ||
-                event.error === "network"
-            ) {
+            if (liveStatus) {
 
-                showFallbackButton(
-                    "Voice recognition is unavailable. Use the button to continue."
-                );
+                if (event.error === "not-allowed") {
+
+                    liveStatus.textContent =
+                        "Microphone permission was not granted. You can still explore using the button.";
+
+                } else {
+
+                    liveStatus.textContent =
+                        "Voice recognition is unavailable. You can still explore using the button.";
+                }
             }
         };
 
-        recognition.onend = function () {
+        recognition.onend = () => {
 
-            if (!activated || celebrating) return;
-
-            restartTimer = setTimeout(() => {
-
-                try {
-                    recognition.start();
-                } catch (error) {
-                    console.log(
-                        "Recognition restart skipped:",
-                        error.message
-                    );
-                }
-
-            }, 700);
+            listening = false;
         };
 
         try {
@@ -521,91 +635,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (error) {
 
-            console.warn(
-                "Microphone could not start:",
+            listening = false;
+
+            console.error(
+                "Could not start voice recognition:",
                 error
             );
-
-            showFallbackButton(
-                "Microphone unavailable. Use the button to continue."
-            );
-        }
-    }
-
-    voiceEntryButton.addEventListener("click", () => {
-
-        if (activated || celebrating) return;
-
-        activated = true;
-
-        voiceEntryButton.disabled = true;
-        voiceEntryButton.textContent = "🎙 LISTENING...";
-
-        setupVoiceRecognition();
-    });
-
-    /* =====================================
-       FALLBACK BUTTON
-    ===================================== */
-
-    let fallbackButton = null;
-
-    function showFallbackButton(message) {
-
-        if (celebrating || fallbackButton) return;
-
-        fallbackButton = document.createElement("button");
-
-        fallbackButton.textContent = "START CELEBRATION";
-
-        Object.assign(fallbackButton.style, {
-            position: "fixed",
-            bottom: "35px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: "250",
-            padding: "14px 25px",
-            border: "1px solid rgba(233,193,138,.8)",
-            borderRadius: "40px",
-            background: "rgba(35,15,29,.9)",
-            color: "#ffe3ed",
-            fontFamily: "DM Sans, sans-serif",
-            fontSize: "11px",
-            letterSpacing: "2px",
-            cursor: "pointer",
-            backdropFilter: "blur(12px)"
-        });
-
-        fallbackButton.addEventListener(
-            "click",
-            startCelebration
-        );
-
-        document.body.appendChild(fallbackButton);
-
-        liveStatus.textContent = message;
-    }
-
-    function removeFallbackButton() {
-
-        if (fallbackButton) {
-            fallbackButton.remove();
-            fallbackButton = null;
         }
     }
 
     /* =====================================
-       KEYBOARD BACKUP
+       CLICK ANYWHERE FOR OPTIONAL VOICE
+       Except manual entry button
     ===================================== */
 
-    document.addEventListener("keydown", event => {
+    document.addEventListener("click", event => {
+
+        if (celebrationStarted) return;
 
         if (
-            !celebrating &&
-            event.key === "Enter"
+            event.target.closest("#manualExploreButton")
         ) {
-            startCelebration();
+            return;
         }
+
+        if (
+            event.target.closest("a") ||
+            event.target.closest("button")
+        ) {
+            return;
+        }
+
+        startVoiceRecognition();
     });
 
     /* =====================================
@@ -614,20 +675,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("pagehide", () => {
 
-        if (restartTimer) {
-            clearTimeout(restartTimer);
-        }
-
-        if (recognition) {
-
-            try {
-                recognition.abort();
-            } catch (error) {
-                // Safe cleanup.
-            }
-        }
+        stopRecognition();
     });
 
-    console.log("Birthday Surprise Experience Ready.");
+    console.log(
+        "Birthday entrance ready — voice optional, manual entry available."
+    );
 
 });
