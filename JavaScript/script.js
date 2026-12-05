@@ -469,3 +469,7 @@ document.addEventListener("keydown", function (event) {
 });
 
 console.log("Birthday Surprise Experience Ready.");
+
+document
+    .getElementById("testCelebration")
+    .addEventListener("click", startCelebration);
