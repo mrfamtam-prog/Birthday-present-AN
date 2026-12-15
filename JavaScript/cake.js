@@ -408,8 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         stopVoiceRecognition();
 
-        const voiceButton = document.getElementById("voiceBlowButton");
-        if (voiceButton) voiceButton.disabled = true;
+       
 
         if (instruction) {
             instruction.textContent = "A little birthday magic is beginning...";
