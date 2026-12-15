@@ -2494,3 +2494,150 @@ a:focus-visible {
     }
 }
 
+
+/* =========================================
+   PANDA — NATURAL MOVEMENT UPGRADE
+========================================= */
+
+/* 1. NATURAL EAR MOVEMENT */
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-ear-left {
+    animation: pandaEarLeftIdle 5s ease-in-out infinite;
+    transform-origin: 75% 85%;
+}
+
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-ear-right {
+    animation: pandaEarRightIdle 5.5s ease-in-out infinite;
+    transform-origin: 25% 85%;
+}
+
+/* 2. SOFT BELLY BREATHING */
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-body {
+    animation: pandaBellyBreathing 4.2s ease-in-out infinite;
+    transform-origin: center center;
+}
+
+/* 3. NATURAL HEAD MOVEMENT */
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-head {
+    animation: pandaIdleHead 6s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+/* 4. SOFT ARM MOVEMENT */
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-arm-left {
+    animation: pandaIdleArmLeft 4s ease-in-out infinite;
+    transform-origin: 80% 15%;
+}
+
+.panda-area:not(.panda-preparing):not(.panda-blowing):not(.panda-celebrating)
+.panda-arm-right {
+    animation: pandaIdleArmRight 4.5s ease-in-out infinite;
+    transform-origin: 20% 15%;
+}
+
+/* 5. PREPARING — ALERT EXPRESSION */
+.panda-area.panda-preparing .panda-ear {
+    transition: transform .3s ease;
+}
+
+.panda-area.panda-preparing .panda-blush {
+    opacity: .8;
+}
+
+/* 6. BLOWING — BODY LEANS FORWARD */
+.panda-area.panda-blowing .panda-body {
+    animation: pandaBlowBody 1.1s ease-in-out both;
+    transform-origin: center center;
+}
+
+/* 7. CELEBRATION — EAR BOUNCE */
+.panda-area.panda-celebrating .panda-ear-left {
+    animation: pandaCelebrateEarLeft .8s ease-in-out 2;
+    transform-origin: 75% 85%;
+}
+
+.panda-area.panda-celebrating .panda-ear-right {
+    animation: pandaCelebrateEarRight .8s ease-in-out 2;
+    transform-origin: 25% 85%;
+}
+
+/* =========================================
+   MOVEMENT KEYFRAMES
+========================================= */
+
+@keyframes pandaEarLeftIdle {
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(-19deg); }
+}
+
+@keyframes pandaEarRightIdle {
+    0%, 100% { transform: rotate(24deg); }
+    50% { transform: rotate(19deg); }
+}
+
+@keyframes pandaBellyBreathing {
+    0%, 100% {
+        transform: translateX(-50%) scale(1, 1);
+    }
+    50% {
+        transform: translateX(-50%) scale(1.018, 1.025);
+    }
+}
+
+@keyframes pandaIdleHead {
+    0%, 100% {
+        transform: translateX(-50%) rotate(0deg);
+    }
+    35% {
+        transform: translateX(-50%) rotate(1.5deg);
+    }
+    70% {
+        transform: translateX(-50%) rotate(-1deg);
+    }
+}
+
+@keyframes pandaIdleArmLeft {
+    0%, 100% { transform: rotate(23deg); }
+    50% { transform: rotate(19deg); }
+}
+
+@keyframes pandaIdleArmRight {
+    0%, 100% { transform: rotate(-23deg); }
+    50% { transform: rotate(-19deg); }
+}
+
+@keyframes pandaBlowBody {
+    0%, 100% {
+        transform: translateX(-50%) scale(1);
+    }
+    45% {
+        transform: translateX(-50%) scale(.98, 1.03);
+    }
+    75% {
+        transform: translateX(-50%) scale(1.01, .99);
+    }
+}
+
+@keyframes pandaCelebrateEarLeft {
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(-35deg); }
+}
+
+@keyframes pandaCelebrateEarRight {
+    0%, 100% { transform: rotate(24deg); }
+    50% { transform: rotate(35deg); }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    .panda-ear,
+    .panda-head,
+    .panda-body,
+    .panda-arm {
+        animation: none !important;
+    }
+}
