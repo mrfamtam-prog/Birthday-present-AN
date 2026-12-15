@@ -502,102 +502,145 @@ document.addEventListener("DOMContentLoaded", () => {
 
     blowButton.addEventListener("click", blowCandles);
 
-    /* =====================================
-       VOICE COMMAND
-    ===================================== */
+   /* =====================================
+   VOICE COMMAND — AUTO ACTIVATION
+===================================== */
 
-    const voiceButton = document.createElement("button");
+let voiceStatus = document.querySelector(".voice-status");
 
-    voiceButton.type = "button";
-    voiceButton.id = "voiceBlowButton";
-    voiceButton.className = "voice-blow-button";
-    voiceButton.textContent = "🎙 ACTIVATE VOICE COMMAND";
-
-    blowButton.insertAdjacentElement("afterend", voiceButton);
-
-    const voiceStatus = document.createElement("p");
-
+if (!voiceStatus) {
+    voiceStatus = document.createElement("p");
     voiceStatus.className = "voice-status";
     voiceStatus.setAttribute("aria-live", "polite");
+    blowButton.insertAdjacentElement("afterend", voiceStatus);
+}
 
-    voiceButton.insertAdjacentElement("afterend", voiceStatus);
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
+let voiceStarted = false;
 
-    function startVoiceRecognition() {
-        if (started || listening) return;
+function isBirthdayCommand(transcript) {
+    const text = transcript
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
-        if (!SpeechRecognition) {
+    return (
+        /happy\s+birthday/.test(text) &&
+        /\b(to|too|two)\b/.test(text) &&
+        /\byou\b/.test(text)
+    );
+}
+
+function startVoiceRecognition() {
+    if (started || listening || voiceStarted) return;
+
+    if (!SpeechRecognition) {
+        voiceStatus.textContent =
+            "Voice recognition is not supported. Please use the cake button.";
+        return;
+    }
+
+    voiceStarted = true;
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 5;
+
+    recognition.onstart = () => {
+        listening = true;
+        voiceStatus.textContent =
+            '🎙 Listening... Say "Happy Birthday to You!"';
+    };
+
+    recognition.onresult = event => {
+        for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+        ) {
+            const result = event.results[i];
+
+            const alternatives = Array.from(result).map(
+                item => item.transcript
+            );
+
+            const matched = alternatives.some(
+                transcript => isBirthdayCommand(transcript)
+            );
+
+            if (matched) {
+                voiceStatus.textContent =
+                    "♡ Birthday magic activated!";
+
+                blowCandles();
+                return;
+            }
+        }
+    };
+
+    recognition.onerror = event => {
+        if (event.error === "not-allowed") {
+            listening = false;
+            voiceStarted = false;
+
             voiceStatus.textContent =
-                "Voice recognition is unavailable. Please use the manual button.";
+                "Please allow microphone access to use voice commands.";
+        } else if (event.error === "no-speech") {
+            voiceStatus.textContent =
+                "Still listening... Take your time.";
+        } else if (event.error !== "aborted") {
+            voiceStatus.textContent =
+                "Voice recognition interrupted. Please click the page again.";
+        }
+    };
+
+    recognition.onend = () => {
+        listening = false;
+
+        if (!started && voiceStarted) {
+            try {
+                recognition.start();
+            } catch (error) {
+                console.warn("Voice restart:", error);
+            }
+        }
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        listening = false;
+        voiceStarted = false;
+
+        voiceStatus.textContent =
+            "Unable to start microphone. Please try clicking again.";
+
+        console.error(error);
+    }
+}
+
+/* FIRST PAGE CLICK ACTIVATES MICROPHONE */
+
+document.addEventListener(
+    "click",
+    event => {
+        if (
+            event.target.closest(
+                "a, button, input, textarea, select"
+            )
+        ) {
             return;
         }
 
-        recognition = new SpeechRecognition();
-
-        recognition.lang = "en-US";
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 3;
-
-        recognition.onstart = () => {
-            listening = true;
-            voiceButton.textContent = "🎙 LISTENING...";
-            voiceStatus.textContent = 'Say "Blow the candles" when you are ready.';
-        };
-
-        recognition.onresult = event => {
-            const transcript = event.results[0][0]
-                .transcript.toLowerCase()
-                .replace(/[.,!?]/g, "")
-                .trim();
-
-            if (
-                transcript.includes("blow the candles") ||
-                transcript.includes("blow out the candles")
-            ) {
-                blowCandles();
-            } else {
-                voiceStatus.textContent =
-                    'Command not recognized. Please say "Blow the candles".';
-            }
-        };
-
-        recognition.onerror = event => {
-            listening = false;
-            voiceButton.textContent = "🎙 TRY VOICE AGAIN";
-
-            if (event.error === "not-allowed") {
-                voiceStatus.textContent =
-                    "Microphone permission was denied. The manual button is still available.";
-            } else if (event.error === "no-speech") {
-                voiceStatus.textContent = "No speech detected. Please try again.";
-            } else {
-                voiceStatus.textContent =
-                    "Voice recognition had a problem. The manual button is still available.";
-            }
-        };
-
-        recognition.onend = () => {
-            listening = false;
-
-            if (!started) {
-                voiceButton.textContent = "🎙 TRY VOICE AGAIN";
-            }
-        };
-
-        try {
-            recognition.start();
-        } catch (error) {
-            listening = false;
-            voiceStatus.textContent =
-                "Unable to start the microphone. Please try again.";
-            console.error(error);
-        }
-    }
-
-    voiceButton.addEventListener("click", startVoiceRecognition);
+        startVoiceRecognition();
+    },
+    { once: true }
+);
 
     /* =====================================
        CONTINUE TO SURPRISES
