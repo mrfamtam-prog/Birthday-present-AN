@@ -380,21 +380,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 400);
     }
 
-    function stopVoiceRecognition() {
-        if (recognition && listening) {
-            listening = false;
+   function stopVoiceRecognition() {
+    listening = false;
 
-            try {
-                recognition.stop();
-            } catch (error) {
-                console.warn(error);
-            }
+    if (recognition) {
+        try {
+            recognition.onend = null;
+            recognition.stop();
+        } catch (error) {
+            console.warn(error);
         }
-
-        const button = document.getElementById("voiceBlowButton");
-
-        if (button) button.textContent = "VOICE COMMAND COMPLETED";
     }
+}
 
     /* =====================================
        BLOW CANDLES
